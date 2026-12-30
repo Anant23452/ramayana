@@ -1,4 +1,4 @@
-import {vision} from './flight.js'
+import {vision} from './flight.js?v=south4'
 import {makeTrail} from './trail.js'
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js'
 
@@ -96,7 +96,7 @@ export function start(state,stage){
    const inside=p>2.34&&p<3.74
    if(p>5.5&&!walk)walk=makeTrail(T)
    const layer=p>=6.97&&p<7.84?trail:
-     p>=7.84&&p<8.48?(state.shot>.62?arrival:storm):
+     p>=7.84&&p<8.48?(state.shot>.62&&!state.burn?arrival:storm):
      p>=8.48?(state.orbit>0?orbit:rays):null
    if(layer){
      if(frame.parentNode!==layer)layer.append(frame)
@@ -108,7 +108,7 @@ export function start(state,stage){
      if(layer===trail)walk(renderer,t,trail,state.trail||0)
      else if(layer===storm||layer===rays){
        visionPass??=vision(T)
-       visionPass(renderer,t,layer,layer===rays?state.angle:state.shot||0,layer===rays)
+       visionPass(renderer,t,layer,layer===rays?state.angle:state.shot||0,layer===rays,layer===storm?state.burn:0)
      }
      else if(layer===arrival)sea(renderer,t,layer,state.cloud)
      else{mace??=gadaPass(); mace(renderer,t,layer,state.angle)}

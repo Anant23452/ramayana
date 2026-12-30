@@ -1,8 +1,8 @@
-// The edge of the manuscript burns into Jatayu's vision. The cloud bank
+// Lanka burns away to reveal the empty hut at Panchavati. The cloud bank
 // and shafts of light share the noise field so movement survives a pause.
 const sky=`
  varying vec2 v;
- uniform float time,shot,ratio,temple;
+ uniform float time,shot,ratio,temple,burn;
  uniform sampler2D page;
  float hash(vec2 a){
    vec3 b=fract(a.xyx*vec3(.103,.113,.097));
@@ -28,13 +28,13 @@ const sky=`
      gl_FragColor=vec4(1.,.74,.34,light*.76+fog*fog*.19);
      return;
    }
-   if(shot<.21){
+   if(burn>0.){
      vec2 uv=(v-.5)*vec2(min(1.,ratio/1.777),min(1.,1.777/ratio))+.5;
-     vec3 paper=texture2D(page,uv).rgb*vec3(.91,.57,.39);
-     float r=length((v-vec2(.68,.51))*vec2(1.,.82));
+     vec3 paper=texture2D(page,uv).rgb*mix(vec3(1.),vec3(1.,.57,.39),smoothstep(0.,.32,burn));
+     float r=length((v-vec2(.52,.49))*vec2(1.,.82));
      float grain=field(p*8.);
      float fire=field(vec2(p.x*21.,p.y*9.-time*2.9));
-     float edge=r+.16*(grain-.5)-shot*4.8+.019*sin(time*5.);
+     float edge=r+.16*(grain-.5)+.094-burn*.96+.019*sin(time*5.);
      float tongue=edge+.093*(fire-.5);
      float heat=exp(-abs(tongue)*32.);
      vec3 flame=mix(vec3(1.,.12,.012),vec3(1.,.93,.44),pow(heat,2.));
@@ -108,9 +108,9 @@ function makeBird(T){
 
 export function vision(T){
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.05,60)
- const map=new T.Texture(document.getElementById('exilebook'))
+ const map=new T.Texture(document.getElementById('island'))
  map.image.decode().then(()=>map.needsUpdate=true).catch(()=>{})
- const uniforms={time:{value:0},shot:{value:0},ratio:{value:1},page:{value:map},temple:{value:0}}
+ const uniforms={burn:{value:0},time:{value:0},shot:{value:0},ratio:{value:1},page:{value:map},temple:{value:0}}
  const material=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,depthTest:false,
    vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}',fragmentShader:sky})
  const back=new T.Mesh(new T.PlaneGeometry(2,2),material)
@@ -122,10 +122,10 @@ export function vision(T){
  const sparks=new T.BufferGeometry()
  sparks.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1200},()=>Math.random()*2-1),3))
  const dust=new T.Points(sparks,new T.ShaderMaterial({uniforms,transparent:true,blending:T.AdditiveBlending,depthWrite:false,
-   vertexShader:`uniform float shot,time,temple; varying float alpha;
+   vertexShader:`uniform float shot,time,temple,burn; varying float alpha;
     void main(){
       float id=position.z;
-      float isFire=(1.-step(.22,shot))*(1.-temple);
+      float isFire=step(.001,burn);
       float speed=mix(.08,.53,isFire);
       vec2 p=position.xy+vec2(.06*sin(time+36.*id),time*speed*(.52+abs(id)));
       float fit=1.+(shot-.31)*2.*(1.-temple);
@@ -136,7 +136,8 @@ export function vision(T){
    fragmentShader:`varying float alpha;void main(){float d=length(gl_PointCoord-.5);
     gl_FragColor=vec4(1.,.61,.19,alpha*exp(-8.*d));}`}))
  dust.frustumCulled=false;dust.renderOrder=2;scene.add(dust)
- return (renderer,t,node,u,temple)=>{
+ return (renderer,t,node,u,temple,burn=0)=>{
+   uniforms.burn.value=burn;dust.visible=temple||burn>0||u>.24
    uniforms.time.value=t;uniforms.shot.value=u;uniforms.temple.value=Number(temple)
    uniforms.ratio.value=cam.aspect=node.clientWidth/node.clientHeight
    cam.updateProjectionMatrix()

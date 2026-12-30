@@ -3,7 +3,7 @@ const boot=[]
 const el=id=>document.getElementById(id)
 const stage=el('stage'), panels=['intro','folio','city','palace','birth','ashram','mithila','exile','lanka','meeting'].map(el)
 const end=panels.length-1
-const labels=['Scroll to begin','Enter Ayodhya','The Royal Palace','The Birth of Rama','The First Arrow','Mithila','Into the Forest','The Abduction','Hanuman','Return to opening']
+const labels=['Scroll to begin','Enter Ayodhya','The Royal Palace','The Birth of Rama','The First Arrow','Mithila','Into the Forest','The Abduction','The gada','Return to opening']
 const duelAnimations=[]
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const state={progress:0,x:0,y:0,hover:false}
@@ -33,7 +33,7 @@ if(!reduce){
       smooth=new Scroll({lenisOptions:{lerp:.085,smoothWheel:true}})
       stage.dataset.scroll='locomotive'
     }).catch(()=>{stage.dataset.scroll='native'}))
-  boot.push(import('./world.js?v=dawn3').then(m=>m.start(state,stage)).catch(()=>{stage.dataset.renderer='svg'}))
+  boot.push(import('./world.js?v=south4').then(m=>m.start(state,stage)).catch(()=>{stage.dataset.renderer='svg'}))
 }
 
 // Draw a single illuminated detail in the lens, never a full portrait.
@@ -303,11 +303,11 @@ function fade(x){
 // Extra scroll ranges hold the chapter while the camera changes shots.
 // Chapter links and native scroll both use this same distance map.
 const openingSpan=reduce?0:.74
-const holds=[0,0,0,0,0,0,reduce?0:1,reduce?0:.56,3.85,reduce?0:1.7]
+const holds=[0,0,0,0,0,0,reduce?0:1,reduce?0:.56,4.18,reduce?0:1.7]
 const stops=panels.map((_,i)=>i+(i?openingSpan:0)+holds.slice(0,i).reduce((sum,x)=>sum+x,0))
 const distance=stops[end]+holds[end]
 const cues={
- 8:[[.22,'The eye'],[.36,'Jatayu'],[.51,'The clash'],[.61,'The fall'],[.95,'Lanka']],
+ 8:[[.19,'Take flight'],[.30,'The clash'],[.42,'The fall'],[.68,'Across the sea'],[.79,'Through the flames'],[1,'The search']],
  9:reduce?[]:[[.6,'Hanuman'],[1,'The meeting']]
 }
 document.querySelector('main').style.height=(100+145*distance)+'svh'
@@ -386,14 +386,21 @@ function meeting(u){
  state.angle=clamp(u/.51)
  if(!reduce)el('guardian').style.transform='scale('+(1.02+.67*(1-ease(u,.32,1)))+')'
 }
-function crossing(u){
+function crossing(position){
+ const u=clamp(.14+position*1.2)
+ const search=ease(position,.7,.91)
+ state.burn=search
+ const seek=el('seek')
+ seek.style.opacity=reduce?Number(position>.8):ease(position,.7,.76)
+ if(!reduce)seek.style.transform='scale('+(1.25-.25*ease(position,.7,1))+')'
+
  const cut=(a,b)=>reduce?Number(u>(a+b)/2):ease(u,a,b)
  const attack=cut(.421,.49), fall=cut(.53,.59), coast=cut(.628,.69)
  const push=cut(.186,.334), impact=cut(.43,.55), descent=cut(.53,.68)
  el('gaze').style.opacity=1-ease(attack,.84,1)
  el('clash').style.opacity=attack*(1-ease(fall,.84,1))
  el('fallen').style.opacity=fall*(1-ease(coast,.84,1))
- el('arrival').style.opacity=coast
+ el('arrival').style.opacity=coast*(1-ease(search,.88,1))
  state.cloud=cut(.645,.93)
  state.shot=u
  if(!reduce){
@@ -402,9 +409,9 @@ function crossing(u){
    el('fallen').style.transform=`scale(${1.17-.17*descent})`
    el('island').style.transform=`scale(${1.15-.15*state.cloud})`
  }
- narrate(verseSets[0],[1-cut(.24,.3),cut(.24,.3)-fall,fall-coast,cut(.76,.88)])
+ narrate(verseSets[0],[1-cut(.24,.3),cut(.24,.3)-fall,fall-coast,cut(.76,.88)*(1-search),search])
  const title=el('lanka').querySelector('h2')
- const name=u>.73?'Lanka':u>.255?'Jatayu':'The Abduction'
+ const name=search>.5?'The Search':u>.73?'Lanka':u>.255?'Jatayu':'The Abduction'
  if(title.textContent!==name)title.textContent=name
 }
 function scrollDuel(raw){
@@ -615,10 +622,10 @@ if(!reduce){
 
 // Start once all chapter controls have been bound.
 function openForest(){
- const chapter=({'#forest':7,'#abduction':8,'#hanuman':9})[location.hash]
+ const chapter=({'#forest':7,'#abduction':8,'#search':8,'#hanuman':9})[location.hash]
  if(!chapter)return
  history.scrollRestoration='manual'
- const target=max()*(stops[chapter]+.015)/distance
+ const target=max()*(stops[chapter]+(location.hash==='#search'?.98*holds[8]:.015))/distance
  if(smooth?.scrollTo)smooth.scrollTo(target,{immediate:true})
  else window.scrollTo({top:target,behavior:'instant'})
 }

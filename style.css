@@ -298,3 +298,6 @@ dialog button{font-size:clamp(20px,2.1vw,37px);margin:3px auto}
 
 html.preparing{overflow:hidden}
 #prelude{display:block!important}
+
+#seek{opacity:0;object-position:91% center;transform-origin:76% 62%}
+#storm{pointer-events:none}
