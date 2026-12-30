@@ -18,20 +18,6 @@ export function start(state,stage){
  }
  new ResizeObserver(resize).observe(stage)
  resize()
- // Curved, translucent petals with a central crease.
- const geo=new T.PlaneGeometry(.085,.042,12,8)
- const pos=geo.attributes.position
- for(let i=0;i<pos.count;i++){
-   const x=pos.getX(i),y=pos.getY(i)
-   pos.setXYZ(i,x,y*Math.sqrt(Math.max(0,1-(x/.04251)**2)),x*x*9+Math.abs(y)*.38)
- }
- geo.computeVertexNormals()
- function mesh(g,c){
-   const m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,side:T.DoubleSide,transparent:true,roughness:.6}))
-   world.add(m)
-   return m
- }
- const petals=Array.from({length:9},(_,i)=>mesh(geo,i%2?0xff9119:0xe4660c))
  const wings=[]
  for(let i=0;i<3;i++){
    const butterfly=new T.Group()
@@ -89,13 +75,6 @@ export function start(state,stage){
    sheet.material.uniforms.turn.value=turn
    sheet.material.uniforms.alpha.value=Math.sin(Math.PI*turn)**2
    intensity+=((state.hover?1:0)-intensity)*.04
-   light.intensity=4+.45*Math.sin(t*8)
-   petals.forEach((m,i)=>{
-     const u=(t*.069+i*.381)%1
-     m.position.set((i%2?1:-1)*(.78+i%6*.14)+.19*Math.sin(t+i)+state.x*.25,1.2-2.4*u+state.y*.15,.27*Math.cos(i))
-     m.rotation.set(t+i,t*.7+i,4*u+i)
-     m.material.opacity=Math.max(0,1-p*1.6)*intensity*Math.sin(u*Math.PI)*.86
-   })
    wings.forEach(({butterfly,pair},i)=>{
      butterfly.position.set(.12+i*.42+.27*Math.cos(t*.57+i*3),.26*Math.sin(t*.81+i*5)+.24-i*.15,.25)
      butterfly.rotation.z=Math.cos(t*.7+i)
@@ -105,8 +84,8 @@ export function start(state,stage){
      })
    })
    if(p>1.17) riverFrame?.(t)
-   renderer.domElement.hidden=p>=1.8
-   if(p<1.8)renderer.render(world,camera)
+   renderer.domElement.hidden=p>=1.8||p<.18
+   if(p>=.18&&p<1.8)renderer.render(world,camera)
  })
 }
 // Camera units match the 1672 x 941 artboard. The canvas follows the image
@@ -114,7 +93,7 @@ export function start(state,stage){
 async function buildAyodhya(){
  const picture=document.querySelector('#city img')
  const backdrop=new Image()
- backdrop.src='./art/river.png'
+ backdrop.src='./art/devotees.png'
  await backdrop.decode()
  const render=new T.WebGLRenderer({alpha:true,antialias:true})
  const canvas=render.domElement
@@ -205,12 +184,15 @@ async function buildAyodhya(){
  function person(parent,cloth,veil=false){
    const root=group(parent),torso=group(root,0,40)
    const head=group(torso,0,31)
-   oval(head,skin,0,0,0,5.9,7.5,6)
-   oval(head,veil?cloth:hair,0,3,-1,6.4,5.8,6.5)
+   oval(head,skin,0,0,0,5,6.4,5.6)
+   oval(head,veil?cloth:hair,0,3,-1,5.5,4.8,5.8)
    if(veil)oval(head,cloth,0,-4,-4,7,12,5)
    oval(torso,skin,0,23,0,3.7,6,4)
-   oval(torso,cloth,0,12,0,9.5,15,6)
-   const skirt=new T.CylinderGeometry(7.8,veil?12:9,34,32,6)
+   const chest=new T.LatheGeometry([[7,-2],[7.1,5],[8.2,11],[10,17],[9.4,21],[4,24],[3.4,25]].map(([x,y])=>new T.Vector2(x,y)),18)
+   solid(torso,chest,cloth).scale.z=.67
+   oval(head,skin,0,-.3,5.2,1.25,1.45,1.3)
+   for(let i=0;i<3;i++)oval(root,0xb28b54,0,40+i*1.25,0,8.1,1.6,6.7).rotation.z=.09*i
+   const skirt=new T.CylinderGeometry(7.8,veil?12:9,36,32,6)
    const verts=skirt.attributes.position
    for(let j=0;j<verts.count;j++){
      const a=Math.atan2(verts.getZ(j),verts.getX(j))
@@ -220,9 +202,11 @@ async function buildAyodhya(){
    }
    skirt.computeVertexNormals()
    solid(root,skirt,cloth,0,24)
+   oval(root,cloth,0,39,0,7.7,5.8,6.7)
    const sash=oval(torso,veil?0xe99b32:0x885126,0,12,5,1.3,16,1)
    sash.rotation.z=-.54
    const limbs=[-1,1].map(s=>({
+     palm:oval(torso,skin,0,0,0,1.65,2.15,1.7),
      s,upper:span(torso,skin),lower:span(torso,skin),leg:span(root,skin),
      foot:oval(root,skin,0,0,0,3.2,1.5,2)
    }))
@@ -230,27 +214,29 @@ async function buildAyodhya(){
      const swing=sin(t)*walk
      torso.rotation.z=.035*sin(t*.5)+.10*prayer
      head.rotation.z=prayer*.35+.045*sin(t)
-     for(const {s,upper,lower,leg,foot} of limbs){
-       const hand=oar?oar.clone().addScaledVector(new V(1,-1.6,0),s*4):
+     for(const {s,upper,lower,leg,foot,palm} of limbs){
+       const hand=oar?oar(s):
          new V(s*(10-9*prayer)-swing*9, -2+25*prayer,4+prayer*6)
-       const elbow=new V(s*11-swing*4,9,3)
-       if(oar)elbow.lerp(oar,.41)
-       join(upper,new V(s*8,21,0),elbow,2.7)
-       join(lower,elbow,hand,2.1)
+       const shoulder=new V(s*8,21,0)
+       const axis=hand.clone().sub(shoulder)
+       const distance=axis.length()
+       axis.normalize()
+       const bend=new V(s*.48,-1,-.38)
+       bend.addScaledVector(axis,-bend.dot(axis)).normalize()
+       const elbow=shoulder.clone().lerp(hand,.5).addScaledVector(bend,Math.sqrt(Math.max(0,14**2-distance**2/4)))
+       palm.position.copy(hand)
+       join(upper,shoulder,elbow,2.55)
+       join(lower,elbow,hand,1.92)
        foot.position.set(s*4+swing*6,1+Math.max(0,s*cos(t)*walk)*3,s*2)
        join(leg,new V(s*4,13,0),foot.position,2.5)
      }
    }
-   return {root,pose,torso}
+   return {root,pose,torso,head}
  }
  const colors=[0xb33118,0xffd895,0xf58116,0x812017,0xf5e0b9,0x345148]
  const devotees=[
- [1547,705,1.27],[1465,622,1.02],[1377,676,1.03],[1290,645,.88],
- [1419,525,.65],[1504,518,.72],[1267,567,.59],[1165,611,.49],
- [1095,673,.61],[1009,637,.41],[1236,601,.62],[1359,545,.61],
- [873,644,.27],[925,648,.31],[978,619,.32],[1088,619,.44],
- [1178,612,.51],[1252,675,.94],[1380,612,.84],[1588,563,1.01],
- [1326,570,.69],[1031,664,.44],[907,629,.31],[1128,594,.41]
+ [1414,525,.61],[1150,632,.48],[1010,630,.33],[894,647,.27],
+ [1320,555,.49],[941,637,.28],[1165,600,.43],[837,653,.21]
  ].map(([x,y,size],i)=>{
    const {root,pose}=person(scene,colors[i%6],i%3===0||i===17)
    const moving=i%4===1||i%4===3
@@ -258,7 +244,7 @@ async function buildAyodhya(){
    oval(root,0x482611,4,0,-3,13,1.3,3)
    return t=>{
      const phase=t*.36+i*3.8
-     const dx=moving?size*25*sin(phase):0
+     const dx=moving?size*19*sin(phase):0
      root.position.set(x+dx,941-y+dx*.11,60+y*.1)
      root.rotation.y=moving?.95*Math.tanh(5*cos(phase)):-.54
      pose(t*(moving?4:1.4)+i,moving?Math.abs(cos(phase)):0,moving?0:.68+.32*sin(t*1.25+i))
@@ -266,30 +252,47 @@ async function buildAyodhya(){
  })
 
  const boat=group(scene)
- const hull=new T.SphereGeometry(1,40,12,0,Math.PI*2,Math.PI/2,Math.PI/2)
- const hp=hull.attributes.position
- for(let j=0;j<hp.count;j++){
-   const x=hp.getX(j)
-   hp.setXYZ(j,x*61,20+hp.getY(j)*24+11*x*x,hp.getZ(j)*21)
+ // Tapered clinker planking on transverse stations, keel to gunwale.
+ function station(u,v,side){
+   const flare=.43+.57*Math.sqrt(v)
+   return new V(u*(65+9*v),-5+24*v+(8+7*v)*u**4,
+       side*22*(1-u*u)*flare)
  }
- hull.computeVertexNormals()
- solid(boat,hull,0x372116)
- oval(boat,0x170f09,0,19,0,57,2,20)
- for(const s of [-1,1]){
-   for(let l=0;l<3;l++){
-     const rail=Array.from({length:21},(_,j)=>{
-       const x=j*.1-1
-       return new V(x*(61-l*3),20+11*x*x-l*5,s*21*Math.sqrt(1-x*x))
-     })
-     solid(boat,new T.TubeGeometry(new T.CatmullRomCurve3(rail),32,l?.6:1.7,6),l?0x583420:0x986036)
+ for(const side of [-1,1]){
+   for(let n=0;n<7;n++){
+     const plank=new T.PlaneGeometry(1,1,48,3)
+     const {position,uv}=plank.attributes
+     for(let j=0;j<position.count;j++){
+       const p=station(uv.getX(j)*2-1,(n+uv.getY(j))/7,side)
+       position.setXYZ(j,p.x,p.y,p.z+side*.52*uv.getY(j))
+     }
+     plank.computeVertexNormals()
+     solid(boat,plank,[0x1b1712,0x32281c,0x382216,0x492e21,0x513221,0x2c211b,0x624123][n])
    }
+   for(const v of [.63,1]){
+     const rail=Array.from({length:49},(_,j)=>station(j/24-1,v,side))
+     solid(boat,new T.TubeGeometry(new T.CatmullRomCurve3(rail),48,v===1?1.25:.53,6),v===1?0xad7945:0x1f1915)
+   }
+   const stem=span(boat,0x56311b)
+   join(stem,new V(side*64,2,0),new V(side*75,37,0),2.2)
  }
- const rower=person(boat,0x765235)
- rower.root.position.set(7,16,0)
- rower.root.rotation.y=.52
- const pole=span(boat,0x422b19)
- const blade=span(boat,0x5a3621)
- const uniforms={clock:{value:0},vessel:{value:new V()},oar:{value:new V()}}
+ for(let i=-3;i<=3;i++){
+   solid(boat,new T.BoxGeometry(8,2,38*(1-(i/4)**2)),0x583923,i*17,15,0)
+ }
+ boat.rotation.x=.139
+ boat.rotation.y=-.22
+ const rower=person(boat,0x58402a)
+ rower.root.position.set(5,14,0)
+ rower.root.rotation.y=1.07
+ oval(rower.head,0x967247,0,3,0,6.1,2.5,6.6)
+ oval(rower.head,hair,-1,6,-3,2.8,2.5,2.7)
+ const pole=span(boat,0x40291b)
+ const blade=span(boat,0x744328)
+ // Render the live scene into a reflection texture before the water pass.
+ const mirror=new T.WebGLRenderTarget(1024,576)
+ const uniforms={clock:{value:0},vessel:{value:new V()},oar:{value:new V()},
+   reflection:{value:mirror.texture},bank:{value:new T.Texture(backdrop)}}
+ uniforms.bank.value.needsUpdate=true
  // A tessellated surface and moving short waves catch the rising sun.
  // The shore and fixed navigation are excluded from the water pass.
  const surface=new T.Mesh(new T.PlaneGeometry(1672,288,190,76),new T.ShaderMaterial({
@@ -305,6 +308,7 @@ async function buildAyodhya(){
    }`,
    fragmentShader:`varying vec2 p;
    uniform float clock;uniform vec3 vessel,oar;
+   uniform sampler2D reflection,bank;
    float ripple(vec2 a,float t){
      return sin(a.y*.82+t*2.2+sin(a.x*.089+t)+.85*sin(a.x*.034+a.y*.39-t))
      +.64*sin(a.y*1.41-t*1.9+sin(a.x*.15+a.y*.05+t*.5))
@@ -323,9 +327,15 @@ async function buildAyodhya(){
      vec3 c=mix(shade,vec3(1.,.81,.45),glitter*(sun*.88+.12));
      float alpha=.32+.22*sin(w*2.)+.36*glitter;
      vec2 off=p-vessel.xy;
-     float shadow=exp(-pow(abs(off.x+7.*w)/52.,2.))*exp(-abs(off.y)*.041)*step(off.y,0.);
-     c=mix(c,vec3(.045,.036,.025),shadow);
-     alpha+=shadow*.93;
+     float shoreY=shore+depth*.71+3.*w;
+     vec3 bankColor=texture2D(bank,vec2(p.x+5.*w,shoreY)/vec2(1672.,941.)).rgb;
+     c=mix(c,bankColor*vec3(.78,.72,.64),.61*smoothstep(830.,1140.,p.x)*exp(-depth*.008));
+     float spread=clamp(-off.y*.06,0.,8.);
+     vec2 reflected=vec2(p.x+w*(1.+spread),vessel.y-off.y*1.19+w*(1.+spread*.45));
+     vec4 hull=texture2D(reflection,reflected/vec2(1672.,941.));
+     float strength=hull.a*step(off.y,0.)*exp(-abs(off.y)*.014)*(1.-smoothstep(85.,112.,abs(off.x)));
+     c=mix(c,sqrt(max(vec3(0.),hull.rgb))*.83,strength);
+     alpha+=strength*.88;
      float ring=length((p-oar.xy)*vec2(.46,1.));
      float splash=exp(-abs(ring-oar.z*23.)*1.5)*(1.-oar.z);
      float wake=exp(-abs(abs(off.y+.9*w)-abs(off.x)*.094)*.78)*exp(-abs(off.x)/109.);
@@ -357,23 +367,35 @@ async function buildAyodhya(){
    banners.forEach(update=>update(t))
    flock.forEach(update=>update(t))
    devotees.forEach(update=>update(t))
-   const stroke=t*1.74
+   const stroke=t*1.82
    const mobile=picture.offsetLeft<0
-   const x=mobile?1002+136*sin(.097*t):648+232*sin(.067*t)
-   const y=234+2.2*sin(t*2.14)-.03*(x-648)
+   const x=(mobile?1012+137*sin(.096*t):640+231*sin(.065*t))+.94*sin(stroke)
+   const y=234+1.25*sin(t*2.14)-.027*(x-648)
    boat.position.set(x,y,180)
-   boat.rotation.z=.025*sin(1.7*t)
-   const angle=.51+.32*sin(stroke)
-   const grip=new V(22+9*sin(stroke),68+4*cos(stroke),11)
-   const dir=new V(sin(angle),-cos(angle),.12)
-   const tip=grip.clone().addScaledVector(dir,(grip.y-8*Math.max(0,-cos(stroke)))/cos(angle))
-   join(pole,grip.clone().addScaledVector(dir,-24),tip,1.55)
-   join(blade,tip.clone().addScaledVector(dir,-13),tip,3.2)
-   rower.pose(stroke,0,0,new V(grip.x-7,grip.y-56,9))
-   rower.torso.rotation.z=-.13*sin(stroke)
+   boat.rotation.z=.018*sin(1.7*t)+.012*sin(stroke)
+   boat.rotation.x=.139+.019*cos(stroke)
+   const drive=sin(stroke),lift=Math.max(0,-cos(stroke))
+   rower.torso.rotation.x=.12+.21*drive
+   rower.torso.rotation.y=.17*drive
+   rower.torso.position.y=38-.9*drive*drive
+   const grip=new V(19+6*drive,67-3*drive+3*lift,9)
+   const dir=new V(.48-.31*drive,-1,.25).normalize()
+   const tip=grip.clone().addScaledVector(dir,(grip.y+4-13*lift)/-dir.y)
+   join(pole,grip.clone().addScaledVector(dir,-18),tip,1.33)
+   join(blade,tip.clone().addScaledVector(dir,-14),tip,2.8)
+   rower.pose(stroke,0,0,side=>{
+     const hand=grip.clone().addScaledVector(dir,side*6)
+     return rower.torso.worldToLocal(boat.localToWorld(hand))
+   })
    uniforms.clock.value=t
    uniforms.vessel.value.set(x,y,0)
-   uniforms.oar.value.set(x+tip.x,y,(stroke/(2*Math.PI)+.25)%1)
+   const dip=boat.localToWorld(tip.clone())
+   uniforms.oar.value.set(dip.x,dip.y,(stroke/(2*Math.PI)+.25)%1)
+   surface.visible=false
+   render.setRenderTarget(mirror)
+   render.render(scene,camera)
+   render.setRenderTarget(null)
+   surface.visible=true
    render.render(scene,camera)
  }
 }

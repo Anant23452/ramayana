@@ -14,6 +14,7 @@ if(!reduce){
 function reveal(on){
   state.hover=on
   stage.classList.toggle('show',on)
+  el('reveal').setAttribute('aria-pressed',on)
 }
 el('reveal').onpointermove=e=>{if(e.pointerType==='mouse')reveal(true)}
 el('reveal').onpointerleave=ev=>{if(ev.pointerType==='mouse')reveal(false)}
@@ -38,11 +39,12 @@ function sync(){
    panel.setAttribute('aria-hidden',i!==index)
  })
  if(!reduce){
-   panels[0].style.transform='scale('+(1+.13*a)+')'
+   panels[0].style.transform='none'
    panels[1].style.transform='scale('+(1+.09*(1-a)+.52*b)+')'
    panels[2].style.transform='scale('+(1+.13*(1-b))+')'
  }
  el('river').style.strokeDashoffset=1-clamp((p-.58)*2)
+ stage.classList.toggle('opening',index===0)
  el('reveal').hidden=index!==0
  el('next').setAttribute('aria-label',['Scroll to begin','Enter Ayodhya','Return to opening'][index])
  if(index)reveal(false)
@@ -57,6 +59,13 @@ function go(i){
  if(smooth?.scrollTo) smooth.scrollTo(target,{duration:1.65})
  else window.scrollTo({top:target,behavior:reduce?'instant':'smooth'})
 }
+const poster=document.querySelector('.poster')
+function fallback(){
+  stage.classList.add('offline')
+  poster.src='./art/opening.png'
+}
+if(poster.complete&&!poster.naturalWidth) fallback()
+else poster.addEventListener('error',fallback,{once:true})
 el('home').onclick=()=>go(0)
 el('next').onclick=()=>go((Math.round(state.progress)+1)%3)
 el('chapters').onclick=()=>{smooth?.stop();menu.showModal()}
