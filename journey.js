@@ -1,7 +1,7 @@
 const el=id=>document.getElementById(id)
 const stage=el('stage'), panels=['intro','folio','city','palace','birth','ashram','mithila','exile','lanka','search'].map(el)
 const end=panels.length-1
-const labels=['Scroll to begin','Enter Ayodhya','The Royal Palace','The Birth of Rama','The First Arrow','Mithila','Into the Forest','The Abduction','The Empty Hut','Return to opening']
+const labels=['Scroll to begin','Enter Ayodhya','The Royal Palace','The Birth of Rama','The First Arrow','Mithila','Into the Forest','The Abduction','Rama’s Vow','Return to opening']
 const duelAnimations=[]
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const state={progress:0,x:0,y:0,hover:false}
@@ -298,43 +298,60 @@ function fade(x){
  const v=clamp((x-.18)/.64)
  return v*v*(3-2*v)
 }
-// Reserve scroll distance for the duel and the crossing without moving
-// the existing manuscript, river and palace camera cues.
-const openingSpan=reduce?0:.74, voyageSpan=reduce?0:1.5
-const distance=end+openingSpan+voyageSpan
+// Extra scroll ranges hold the chapter while the camera changes shots.
+// Chapter links and native scroll both use this same distance map.
+const openingSpan=reduce?0:.74
+const weddingSpan=reduce?0:.91, voyageSpan=3.35, forestSpan=1.24
+const stops=panels.map((_,i)=>i+(i?openingSpan:0)+(i>6?weddingSpan:0)+(i>8?voyageSpan:0))
+const distance=stops[end]+forestSpan
 document.querySelector('main').style.height=(100+145*distance)+'svh'
-const route=el('route')
-const wideRoute=route.getAttribute('d')
-let routeLength=0, compact=false
-function fitSky(){
- compact=matchMedia('(max-aspect-ratio:6/5)').matches
- el('sky').setAttribute('viewBox',compact?'0 0 1000 900':'0 0 1600 900')
- route.setAttribute('d',compact?
-   'M45 438C298 241 375 405 605 316S1090 505 725 560Q345 583 655 432':wideRoute)
- routeLength=route.getTotalLength()
-}
-fitSky()
-addEventListener('resize',fitSky)
-function crossing(u){
- const point=route.getPointAtLength(routeLength*u)
- const depth=(compact ? .77 : 1)*(1-.73*fade((u-.31)*1.45))
- const angle=-9+16*Math.sin(8*u)
- el('craft').setAttribute('transform',`translate(${point.x} ${point.y}) rotate(${angle}) scale(${depth})`)
- route.style.strokeDashoffset=1-u
- const flap=Math.sin(65*u)
- const approach=clamp((u-.25)/.26)
- const fall=clamp((u-.51)/.2)
- const x=point.x+(1-approach)*(compact?280:550)+(compact?45:130)-fall*890
- const y=point.y+245-approach*(compact?123:192)+fall*fall*610
- el('jatayu').setAttribute('transform',`translate(${x} ${y}) rotate(${-26+fall*140}) scale(${.65+.34*approach})`)
- el('wings').setAttribute('transform',`scale(1 ${.7+.65*flap})`)
- el('jatayu').style.opacity=clamp((u-.21)*11)*(1-fall)
- const defence=clamp((u-.27)*14),arrival=clamp((u-.62)*14)
- const verses=el('lanka').querySelectorAll('p')
- ;[1-defence,defence-arrival,arrival].forEach((value,i)=>{
-   verses[i].style.opacity=value
-   verses[i].style.transform='translateY('+((1-value)*9)+'px)'
+const ease=(x,a,b)=>{const q=clamp((x-a)/(b-a));return q*q*(3-2*q)}
+const verseSets=[...document.querySelectorAll('.verses')].map(node=>[...node.children])
+function narrate(lines,weights){
+ lines.forEach((line,i)=>{
+   const weight=weights[i]
+   line.style.opacity=weight
+   line.setAttribute('aria-hidden',weight<.5)
+   if(!reduce)line.style.transform='translateY('+((1-weight)*10)+'px)'
  })
+}
+function marriage(u){
+ const reach=ease(u,.02,.74)
+ const settle=ease(u,.67,.92)
+ const nod=Math.sin(settle*Math.PI)
+ el('groom').style.transform=`translate(${-8+19*reach}%,${5-5*reach+nod*.95}%) rotate(${(reach-1)*4}deg)`
+ el('bride').style.transform=`translate(${8-19*reach}%,${-12+10*reach+settle*2.1+nod*.95}%) rotate(${(1-reach)*5}deg)`
+}
+function crossing(u){
+ const cut=(a,b)=>reduce?Number(u>(a+b)/2):ease(u,a,b)
+ const attack=cut(.205,.285), fall=cut(.435,.51), coast=cut(.665,.735)
+ const push=cut(.045,.286), impact=cut(.27,.446), descent=cut(.47,.68)
+ el('gaze').style.opacity=1-ease(attack,.84,1)
+ el('clash').style.opacity=attack*(1-ease(fall,.84,1))
+ el('fallen').style.opacity=fall*(1-ease(coast,.84,1))
+ el('arrival').style.opacity=coast
+ state.deck=cut(.7,.98)
+ state.shot=u
+ if(!reduce){
+   el('gaze').style.transform=`scale(${1+4.4*push*push})`
+   el('clash').style.transform=`scale(${1.32-.29*impact}) rotate(${-5+5*impact}deg)`
+   el('fallen').style.transform=`scale(${1.17-.17*descent})`
+   el('island').style.transform=`scale(${1+.22*state.deck})`
+ }
+ narrate(verseSets[0],[1-attack,attack-fall,fall-coast,coast])
+}
+function forest(u){
+ const reveal=reduce?Number(u>.51):ease(u,.37,.67)
+ el('leaves').style.opacity=1-ease(reveal,.84,1)
+ el('vow').style.opacity=reveal
+ el('wind').style.opacity=reveal
+ if(!reduce){
+   const enter=ease(u,.07,.68)
+   el('leaves').style.transform=`scale(${1+enter*1.45}) rotate(${enter*3}deg)`
+   el('vow').style.transform=`scale(${1+.23*ease(u,.46,1)})`
+   el('wind').style.transform='translateX('+(-22*u)+'%)'
+ }
+ narrate(verseSets[1],[1-reveal,reveal])
 }
 function scrollDuel(raw){
  const amount=clamp(raw/openingSpan)
@@ -346,20 +363,23 @@ function scrollDuel(raw){
 }
 function sync(){
  const raw=distance*clamp(scrollY/Math.max(1,max()))
- const v=raw-openingSpan-8
- const p=state.progress=Math.max(0,raw-openingSpan)-Math.min(voyageSpan,Math.max(0,v))
+ const w=raw-stops[6],v=raw-stops[8],f=raw-stops[9]
+ const p=state.progress=Math.min(end,Math.max(0,raw-openingSpan)-Math.min(weddingSpan,Math.max(0,w))-Math.min(voyageSpan,Math.max(0,v)))
  if(!reduce&&p<1)scrollDuel(raw)
- if(p>7.1&&p<8.9)crossing(reduce ? .43 : clamp((v+.44)/(voyageSpan+.6)))
+ if(p>5.1&&p<6.9)marriage(reduce?1:clamp((w+.26)/(weddingSpan+.24)))
+ if(p>7.1&&p<8.9)crossing(clamp(v/voyageSpan))
+ if(p>8.1)forest(clamp(f/forestSpan))
+ state.turn=clamp((p-8.5)/.47)
  const a=fade(p),b=fade(p-1),index=Math.round(p)
  const c=fade((p-2-.23)*1.44),d=fade((p-3-.18)*1.56)
  const visibility=[1-a,a*(1-b),b*(1-c),c*(1-d),d*(1-fade(p-4))]
  for(let i=5;i<=end;i++){
    const panel=panels[i],local=p-i
    const alpha=fade(local+1)*(1-fade(local))
-   visibility.push(alpha)
+   visibility.push((i===6||i===8)?alpha*(1-ease(local,.29,.5)):(i===7||i===9)?alpha*ease(local,-.5,-.32):alpha)
    panel.classList.toggle("arrived",Math.abs(local)<.5)
    panel.querySelector(".caption").style.opacity=clamp((.48-Math.abs(local))*6)
-   if(alpha&&!reduce)panel.querySelector(".vista").style.transform=`scale(${1.055+.063*local})`
+   if(alpha&&!reduce&&i<8)panel.querySelector(".vista").style.transform=`scale(${1.055+.063*local})`
  }
  if(visibility[5])startLesson()
  state.crossing=clamp((p-2.34)/1.4)
@@ -385,20 +405,24 @@ function sync(){
  el('river').style.strokeDashoffset=1-clamp((p-.58)*2)
  stage.classList.toggle('opening',index===0)
  el('reveal').hidden=index!==0
- el('next').setAttribute('aria-label',labels[index])
+ const beat=index===6&&w<weddingSpan-.09?['Join hands',stops[6]+weddingSpan]:
+   index===8?[[.35,'Jatayu'],[.58,'The fall'],[.78,'Lanka'],[1,'Over the sea']].filter(([q])=>q*voyageSpan>v+.12).map(([q,title])=>[title,stops[8]+q*voyageSpan])[0]:
+   index===9&&f<forestSpan-.14?['The pursuit',distance]:null
+ state.nextBeat=beat?.[1]
+ el('next').setAttribute('aria-label',beat?.[0]||labels[index])
  if(index)reveal(false)
 }
 addEventListener('scroll',sync,{passive:true})
 addEventListener('resize',sync)
 const menu=document.querySelector('dialog')
-function go(i){
+function go(i,at=stops[i]){
  if(menu.open) menu.close()
- const target=max()*(i+(i?openingSpan:0)+(i>8?voyageSpan:0))/distance
+ const target=max()*at/distance
  if(smooth?.scrollTo) smooth.scrollTo(target,{duration:1.65})
  else window.scrollTo({top:target,behavior:reduce?'instant':'smooth'})
 }
 el('home').onclick=()=>go(0)
-el('next').onclick=()=>go((Math.round(state.progress)+1)%panels.length)
+el('next').onclick=()=>go((Math.round(state.progress)+1)%panels.length,state.nextBeat)
 el('chapters').onclick=()=>{smooth?.stop();menu.showModal()}
 menu.onclose=()=>smooth?.start()
 el('close').onclick=()=>menu.close()
@@ -527,6 +551,11 @@ function drawLesson(t){
  c.restore()
 }
 if(!reduce){
+ for(let i=0;i<26;i++){
+   const leaf=document.createElement('i')
+   leaf.style.cssText='left:'+(i*37%99)+'%;top:'+(i*67%97)+'%;animation-delay:-'+i*1.3+'s;animation-duration:'+(4+i%5)+'s'
+   el('wind').append(leaf)
+ }
  for(let i=0;i<16;i++){
    const petal=document.createElement('i')
    petal.style.cssText='left:'+(17+i*37%88)+'%;animation-delay:-'+i*2.47+'s;animation-duration:'+(7+i%6)+'s;opacity:'+(i%3+1)*.24

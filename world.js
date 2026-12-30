@@ -1,7 +1,7 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js'
 
 export function start(state,stage){
- const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),alpha:true,antialias:true})
+ const renderer=new T.WebGLRenderer({canvas:document.getElementById('effects'),alpha:true,antialias:true})
  const camera=new T.PerspectiveCamera(38,1672/941,.1,50)
  camera.position.z=1/Math.tan(19*Math.PI/180)
  const world=new T.Scene()
@@ -20,6 +20,7 @@ export function start(state,stage){
  resize()
  const hall=document.getElementById('palace')
  const passage=palacePass()
+ const fly=pavilion(), arrival=document.getElementById('arrival')
  const frame=renderer.domElement
  const wings=[]
  for(let i=0;i<3;i++){
@@ -73,7 +74,7 @@ export function start(state,stage){
 
  renderer.setAnimationLoop(ms=>{
    const t=ms*.001,p=state.progress
-   const turn=Math.min(1,Math.max(0,(p-.32)/.61))
+   const turn=p>8?state.turn:Math.min(1,Math.max(0,(p-.32)/.61))
    sheet.visible=turn>0&&turn<1
    sheet.material.uniforms.turn.value=turn
    sheet.material.uniforms.alpha.value=Math.sin(Math.PI*turn)**2
@@ -87,14 +88,24 @@ export function start(state,stage){
    })
    if(p>1.17&&p<2.82) riverFrame?.(t)
    const inside=p>2.34&&p<3.74
+   if(p>=7.99&&p<=8.01&&state.shot>.66&&state.deck<.99){
+     if(frame.parentNode!==arrival)arrival.append(frame)
+     if(frame.width!==Math.floor(arrival.clientWidth*renderer.getPixelRatio())||
+        frame.height!==Math.floor(arrival.clientHeight*renderer.getPixelRatio())){
+       renderer.setSize(arrival.clientWidth,arrival.clientHeight,false)
+     }
+     frame.hidden=false
+     fly(renderer,state.deck,arrival)
+     return
+   }
    if(inside&&frame.parentNode!==hall){
      hall.insertBefore(frame,hall.querySelector('.caption'))
      renderer.setSize(stage.clientWidth,stage.clientHeight,false)
-   }else if(!inside&&frame.parentNode===hall){
+   }else if(!inside&&frame.parentNode!==stage){
      stage.insertBefore(frame,document.getElementById('reveal'))
      resize()
    }
-   frame.hidden=!inside&&(p>=1.8||p<.18)
+   frame.hidden=!inside&&!sheet.visible&&(p>=1.8||p<.18)
    if(inside)passage(renderer,t,state.crossing)
    else if(!frame.hidden)renderer.render(world,camera)
  })
@@ -575,4 +586,52 @@ function palacePass(){
    renderer.render(scene,camera)
  }
 }
-
+// A moving camera passes through the pavilion. The near railing and two
+// ranks of turned columns move at different rates against the distant city.
+function pavilion(){
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(51,1,.02,30)
+ const gold=new T.MeshStandardMaterial({color:0x85501e,metalness:.48,roughness:.31})
+ const brass=new T.MeshStandardMaterial({color:0x54220b,metalness:.31,roughness:.5})
+ const light=new T.DirectionalLight(0xffbc6b,4)
+ light.position.set(3,4,1)
+ scene.add(light,new T.HemisphereLight(0xffcb99,0x301004,1.6))
+ const glint=new T.PointLight(0xffbe76,3.2)
+ glint.position.set(-1,.3,1.7)
+ scene.add(glint)
+ const architecture=new T.Group()
+ scene.add(architecture)
+ function place(geometry,material,x,y,z){
+   const part=new T.Mesh(geometry,material)
+   part.position.set(x,y,z)
+   architecture.add(part)
+   return part
+ }
+ const profile=[[.21,-2],[.22,-1.13],[.19,-1.1],[.19,-1],[.145,-.97],[.17,-.93],[.16,-.89],[.116,-.86],[.1,-.22],[.116,-.2],[.116,-.17],[.1,-.15],[.09,.61],[.14,.64],[.17,.73],[.12,.81],[.19,.84],[.22,.93],[.22,2]]
+ const shaft=new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),28)
+ const trim=new T.TorusGeometry(.14,.017,8,30)
+ for(const side of [-1,1]){
+   for(const z of [0,.95]){
+     const x=side*(z?1.19:1.38)
+     place(shaft,gold,x,0,z)
+     for(const y of [-.94,-.86,.64,.78,.82])place(trim,gold,x,y,z).rotation.x=Math.PI/2
+   }
+ }
+ for(const y of [-.82,-.91,-1.33,1.11,1.2]){
+   place(new T.BoxGeometry(7,.086,.18),brass,0,y,0)
+   place(new T.CylinderGeometry(.03,.03,7,16),gold,0,y+.04,.1).rotation.z=Math.PI/2
+ }
+ const lattice=new T.TorusGeometry(.135,.017,8,24)
+ for(let i=-13;i<=13;i++){
+   const ring=place(lattice,gold,i*.274,-1.11,0)
+   ring.scale.y=1.52
+   place(new T.OctahedronGeometry(.048),gold,i*.274,-1.11,0)
+ }
+ return (renderer,u,node)=>{
+   cam.aspect=node.clientWidth/node.clientHeight
+   cam.updateProjectionMatrix()
+   architecture.scale.x=cam.aspect/1.75
+   cam.position.set(.14*(1-u)*cam.aspect,-.04+.08*u,3.35-3.4*u)
+   cam.rotation.z=(1-u)*.052
+   renderer.render(scene,cam)
+ }
+}
