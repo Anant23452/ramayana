@@ -18,6 +18,9 @@ export function start(state,stage){
  }
  new ResizeObserver(resize).observe(stage)
  resize()
+ const hall=document.getElementById('palace')
+ const passage=palacePass()
+ const frame=renderer.domElement
  const wings=[]
  for(let i=0;i<3;i++){
    const butterfly=new T.Group()
@@ -82,9 +85,18 @@ export function start(state,stage){
        w.material.opacity=Math.max(0,1-Math.abs(1-p)*1.7)*.9
      })
    })
-   if(p>1.17) riverFrame?.(t)
-   renderer.domElement.hidden=p>=1.8||p<.18
-   if(p>=.18&&p<1.8)renderer.render(world,camera)
+   if(p>1.17&&p<2.82) riverFrame?.(t)
+   const inside=p>2.34&&p<3.74
+   if(inside&&frame.parentNode!==hall){
+     hall.insertBefore(frame,hall.querySelector('.caption'))
+     renderer.setSize(stage.clientWidth,stage.clientHeight,false)
+   }else if(!inside&&frame.parentNode===hall){
+     stage.insertBefore(frame,document.getElementById('reveal'))
+     resize()
+   }
+   frame.hidden=!inside&&(p>=1.8||p<.18)
+   if(inside)passage(renderer,t,state.crossing)
+   else if(!frame.hidden)renderer.render(world,camera)
  })
 }
 // Camera units match the 1672 x 941 artboard. The canvas follows the image
@@ -358,18 +370,53 @@ async function buildAyodhya(){
  picture.src=backdrop.src
  picture.parentElement.classList.add('live')
  size()
- let elapsed=0,last=0
+ let elapsed=0,last=0,stroke=0,flow=0,vx=0,vy=0,boatX,boatY=234
+ const steering={active:false,x:0,y:0,boost:0,at:0}
+ function steer(event){
+   const r=picture.getBoundingClientRect()
+   if(!r.width||!r.height||picture.parentElement.getAttribute('aria-hidden')==='true')return
+   const px=(event.clientX-r.left)*1672/r.width
+   const py=(r.bottom-event.clientY)*941/r.height
+   if(py<0||py>275-Math.max(0,px-770)*.059){
+     steering.active=false
+     return
+   }
+   const now=performance.now()
+   const speed=Math.hypot(px-steering.x,py-steering.y)/Math.max(12,now-steering.at)
+   if(steering.active)steering.boost=Math.min(1,Math.max(steering.boost,speed*.5))
+   Object.assign(steering,{active:true,x:px,y:py,at:now})
+ }
+ window.addEventListener('pointermove',steer,{passive:true})
+ window.addEventListener('pointerdown',steer,{passive:true})
+ document.addEventListener('pointerleave',()=>{steering.active=false})
  return now=>{
-   elapsed+=Math.min(.05,now-last)
+   const dt=Math.min(.06,now-last)
+   elapsed+=dt
    last=now
    const t=elapsed
    banners.forEach(update=>update(t))
    flock.forEach(update=>update(t))
    devotees.forEach(update=>update(t))
-   const stroke=t*1.82
    const mobile=picture.offsetLeft<0
-   const x=(mobile?1012+137*sin(.096*t):640+231*sin(.065*t))+.94*sin(stroke)
-   const y=234+1.25*sin(t*2.14)-.027*(x-648)
+   if(performance.now()-steering.at>3800)steering.active=false
+   steering.boost*=Math.exp(-1.16*dt)
+   const idleX=mobile?1040+125*sin(.096*t):640+231*sin(.065*t)
+   boatX??=idleX
+   const tx=steering.active?Math.min(1570,Math.max(mobile?888:95,steering.x)):idleX
+   const ty=steering.active?Math.min(243-Math.max(boatX,tx,770)*.022,Math.max(47,steering.y)):234-.027*(boatX-648)
+   const limit=steering.active?175+235*steering.boost:74
+   const response=1-Math.exp(-3.6*dt)
+   vx+=(T.MathUtils.clamp((tx-boatX)*1.28,-limit,limit)-vx)*response
+   vy+=(T.MathUtils.clamp((ty-boatY)*1.16,-limit*.43,limit*.43)-vy)*response
+   boatX+=vx*dt
+   boatY+=vy*dt
+   const speed=Math.min(1.6,Math.hypot(vx,vy)*.004+steering.boost)
+   stroke+=dt*(1.82+1.7*speed)
+   flow+=dt*(1+2.2*speed)
+   const x=boatX+.94*sin(stroke)
+   const y=boatY+1.25*sin(t*2.14)
+   boat.scale.setScalar(1+(234-y)*.0013)
+   boat.rotation.y=-.22+.14*Math.tanh(vx/105)
    boat.position.set(x,y,180)
    boat.rotation.z=.018*sin(1.7*t)+.012*sin(stroke)
    boat.rotation.x=.139+.019*cos(stroke)
@@ -386,7 +433,7 @@ async function buildAyodhya(){
      const hand=grip.clone().addScaledVector(dir,side*6)
      return rower.torso.worldToLocal(boat.localToWorld(hand))
    })
-   uniforms.clock.value=t
+   uniforms.clock.value=flow
    uniforms.vessel.value.set(x,y,0)
    const dip=boat.localToWorld(tip.clone())
    uniforms.oar.value.set(dip.x,dip.y,(stroke/(2*Math.PI)+.25)%1)
@@ -398,3 +445,70 @@ async function buildAyodhya(){
    render.render(scene,camera)
  }
 }
+// Reconstruct a perspective passage from the converging architecture.
+// Project the artwork from the entry viewpoint, then dolly the camera
+// through a floor, ceiling, side walls and distant doorway.
+function palacePass(){
+ const scene=new T.Scene()
+ const camera=new T.PerspectiveCamera(54,1672/941,.01,75)
+ const hall=document.getElementById('palace')
+ const plate=hall.querySelector('img')
+ const map=new T.Texture(plate)
+ let ready=false
+ plate.decode().then(()=>{map.needsUpdate=true;ready=true}).catch(()=>{})
+ const stone=new T.ShaderMaterial({
+   uniforms:{map:{value:map}},side:T.DoubleSide,
+   vertexShader:`varying vec3 initial;
+   void main(){
+     initial=position;
+     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+   }`,
+   fragmentShader:`uniform sampler2D map;varying vec3 initial;
+   void main(){
+     vec2 coord=initial.xy/(-initial.z*vec2(1.8107,1.01905))+vec2(.5,.37);
+     gl_FragColor=texture2D(map,coord);
+   }`
+ })
+ // Front and back rectangles are joined by four continuous surfaces.
+ const room=new T.BufferGeometry()
+ const corners=[]
+ for(const z of [0.05,18]){
+   for(const [x,y] of [[-.66,-.42],[.66,-.42],[.66,1.24],[-.66,1.24]])corners.push(x,y,-z)
+ }
+ room.setAttribute('position',new T.Float32BufferAttribute(corners,3))
+ room.setIndex([0,1,5,0,5,4, 1,2,6,1,6,5, 2,3,7,2,7,6, 3,0,4,3,4,7, 4,5,6,4,6,7])
+ scene.add(new T.Mesh(room,stone))
+ const dust=new T.BufferGeometry()
+ const motes=Array.from({length:500},()=>[Math.random()*1.26-.63,Math.random()*1.47-.35,-Math.random()*8])
+ dust.setAttribute('position',new T.Float32BufferAttribute(motes.flat(),3))
+ const particles=new T.Points(dust,new T.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  uniforms:{time:{value:0}},
+  vertexShader:`uniform float time;varying float power;
+  void main(){
+    vec3 p=position;
+    p.x+=.021*sin(time*.78+p.z*83.);
+    p.y+=.042*cos(time*.69+p.x*57.);
+    vec4 q=modelViewMatrix*vec4(p,1.);
+    gl_Position=projectionMatrix*q;
+    gl_PointSize=clamp(3./-q.z,1.5,10.);
+    power=(.28+.2*sin(p.z*32.+time))*smoothstep(.05,.32,-q.z);
+  }`,
+  fragmentShader:`varying float power;
+  void main(){
+    vec2 d=gl_PointCoord-.5;
+    gl_FragColor=vec4(1.,.79,.42,power*exp(-14.*dot(d,d)));
+  }`
+ }))
+ scene.add(particles)
+ return (renderer,t,p)=>{
+   if(!ready)return
+   const aspect=hall.clientWidth/hall.clientHeight
+   const span=Math.min(1,aspect/(1672/941))
+   camera.setViewOffset(1672,941,836*(1-span),-122,1672*span,941)
+   camera.position.set(.012*Math.sin(p*6.28),.009*Math.sin(p*12.56),-p*(.94+2.2*p))
+   particles.material.uniforms.time.value=t
+   renderer.render(scene,camera)
+ }
+}
+

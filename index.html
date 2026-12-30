@@ -12,9 +12,30 @@
 <main>
 <div id="stage">
 <section aria-label="Ramayana — The Eternal Journey" id="intro">
+<div class="rivals" aria-hidden="true"></div>
 <div id="universe" aria-hidden="true"></div>
 <svg class="wordmark" role="img" aria-label="Ramayana — The Eternal Journey" viewBox="0 153 1672 340">
- <image href="art/opening.png" width="1672" height="941"/>
+ <defs>
+  <clipPath id="letters"><rect y="153" width="1672" height="340"/></clipPath>
+  <linearGradient id="streak"><stop stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor"/></linearGradient>
+  <g id="shaft">
+   <path fill="url(#streak)" d="M-370 1L-9 -3V3Z"/>
+   <path d="M-119 0H-6M-108 0l-9 -6m17 6l-9 -6m17 6l-9 -6m-7 6l-9 6m17 -6l-9 6m17 -6l-9 6" stroke="currentColor" stroke-width="2"/>
+   <path fill="#fff9ce" d="M0 0l-21 -6 6 6 -6 6Z"/>
+  </g>
+  <radialGradient id="detonation"><stop stop-color="white"/><stop offset=".2" stop-color="#ffce67"/><stop offset="1" stop-color="#ff6700" stop-opacity="0"/></radialGradient>
+ </defs>
+ <image clip-path="url(#letters)" href="art/opening.png" width="1672" height="941"/>
+ <g class="duel">
+  <g transform="translate(836 355)"><g class="flight" color="#8cdcff"><use href="#shaft"/></g></g>
+  <g transform="translate(836 355) scale(-1 1)"><g class="flight" color="#ff9c50"><use href="#shaft"/></g></g>
+  <g class="flare">
+   <circle cx="836" cy="355" r="93" fill="url(#detonation)"/>
+   <path d="M786 397L836 283 887 397 M804 355H868" fill="none" stroke="#fff5b8" stroke-width="3"/>
+   <path d="M641 355L836 352 1031 355 836 358Z" fill="#fff7c6"/>
+  </g>
+  <g transform="translate(836 355)"><g class="sparks"><circle transform="rotate(0)" cx="48" cy="0" r="1" fill="#fff0bd"/><circle transform="rotate(137.5)" cx="52" cy="0" r="1.67" fill="#ffbf56"/><circle transform="rotate(275)" cx="56" cy="0" r="2.34" fill="#fff0bd"/><circle transform="rotate(412.5)" cx="60" cy="0" r="1" fill="#ffbf56"/><circle transform="rotate(550)" cx="64" cy="0" r="1.67" fill="#fff0bd"/><circle transform="rotate(687.5)" cx="68" cy="0" r="2.34" fill="#ffbf56"/><circle transform="rotate(825)" cx="72" cy="0" r="1" fill="#fff0bd"/><circle transform="rotate(962.5)" cx="76" cy="0" r="1.67" fill="#ffbf56"/><circle transform="rotate(1100)" cx="80" cy="0" r="2.34" fill="#fff0bd"/><circle transform="rotate(1237.5)" cx="84" cy="0" r="1" fill="#ffbf56"/><circle transform="rotate(1375)" cx="88" cy="0" r="1.67" fill="#fff0bd"/><circle transform="rotate(1512.5)" cx="92" cy="0" r="2.34" fill="#ffbf56"/><circle transform="rotate(1650)" cx="96" cy="0" r="1" fill="#fff0bd"/><circle transform="rotate(1787.5)" cx="100" cy="0" r="1.67" fill="#ffbf56"/><circle transform="rotate(1925)" cx="104" cy="0" r="2.34" fill="#fff0bd"/><circle transform="rotate(2062.5)" cx="108" cy="0" r="1" fill="#ffbf56"/><circle transform="rotate(2200)" cx="112" cy="0" r="1.67" fill="#fff0bd"/><circle transform="rotate(2337.5)" cx="116" cy="0" r="2.34" fill="#ffbf56"/><circle transform="rotate(2475)" cx="120" cy="0" r="1" fill="#fff0bd"/><circle transform="rotate(2612.5)" cx="124" cy="0" r="1.67" fill="#ffbf56"/><circle transform="rotate(2750)" cx="128" cy="0" r="2.34" fill="#fff0bd"/><circle transform="rotate(2887.5)" cx="132" cy="0" r="1" fill="#ffbf56"/><circle transform="rotate(3025)" cx="136" cy="0" r="1.67" fill="#fff0bd"/><circle transform="rotate(3162.5)" cx="140" cy="0" r="2.34" fill="#ffbf56"/><circle transform="rotate(3300)" cx="144" cy="0" r="1" fill="#fff0bd"/><circle transform="rotate(3437.5)" cx="148" cy="0" r="1.67" fill="#ffbf56"/></g></g>
+ </g>
 </svg>
 </section>
 <section id="folio" aria-label="Prologue — The first verse">
@@ -28,6 +49,14 @@
 <use href="#bird" x="-42" y="-16"/><use href="#bird" x="50" y="24"/><animateMotion path="M-100 370 Q700 135 1800 240" dur="32s" repeatCount="indefinite"/></g>
 </svg>
 </section>
+<section id="palace" class="story" aria-label="The royal palace">
+ <img src="art/palace.png" alt="Sunlight falls across the carved pillars of the palace in Ayodhya.">
+ <div class="caption"><small>AYODHYA</small><h2>The Royal Palace</h2></div>
+</section>
+<section id="birth" class="story" aria-label="Chapter 02 — The birth of Rama">
+ <img src="art/birth.png" alt="Queen Kausalya smiles through a tear as she cradles her newborn son.">
+ <div class="caption"><small>CHAPTER 02</small><h2>The Birth <br>of Rama</h2><p>In the hush of the palace, Kausalya held her son close and listened to his first breaths.</p></div>
+</section>
 <canvas id="effects" aria-hidden="true"></canvas>
 <button id="reveal" aria-label="Move or touch to reveal Rama’s eye, lotus petals or a glimpse of Sita. Use arrow keys to explore."></button>
 <button id="home" aria-label="Return to the opening"><svg viewBox="0 0 90 80" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M31 3Q28 10 43 14Q80 24 58 40Q80 56 43 66Q28 70 31 77M31 3V77M6 40H85L77 37M85 40L77 43M4 37L14 40L4 43"/></svg></button>
@@ -37,6 +66,6 @@
 </div>
 </main>
 <dialog aria-label="Chapters"><button id="close" aria-label="Close">×</button>
-<p>CHAPTERS</p><button data-go="0">The Eternal Journey</button><button data-go="1">The first verse.</button><button data-go="2">Ayodhya</button></dialog>
+<p>CHAPTERS</p><button data-go="0">The Eternal Journey</button><button data-go="1">The first verse.</button><button data-go="2">Ayodhya</button><button data-go="3">The Royal Palace</button><button data-go="4">The Birth of Rama</button></dialog>
 <script type="module" src="journey.js"></script>
 </body></html>

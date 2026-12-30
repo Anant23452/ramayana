@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:#030303;color:#ffefcb;scrollbar-width:none}
 body::-webkit-scrollbar{display:none}
-main{height:390svh}
+main{height:680svh}
 #stage{position:fixed;inset:0;margin:auto;width:min(100vw,195dvh);height:min(100dvh,65vw);overflow:hidden;isolation:isolate;animation:light .9s both}
 section,section img,svg,canvas,#curtain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 section{transform-origin:50% 60%;overflow:hidden}
@@ -67,8 +67,8 @@ section img{mask:linear-gradient(transparent 5%,black 14% 84%,transparent 93%)}
 #home svg{display:none}
 #intro{background:#030303;isolation:isolate}
 #intro .wordmark{
- inset:7% 0 auto;width:min(85%,135dvh);height:auto;aspect-ratio:1672/340;
- margin:auto;overflow:hidden;mix-blend-mode:screen;filter:contrast(1.16)
+ inset:0;width:99%;height:auto;aspect-ratio:1672/340;
+ margin:auto;overflow:visible;mix-blend-mode:screen;filter:contrast(1.16)
 }
 #universe{position:absolute;inset:0;overflow:hidden}
 #universe canvas{inset:0 auto auto 0;will-change:transform}
@@ -76,11 +76,59 @@ section img{mask:linear-gradient(transparent 5%,black 14% 84%,transparent 93%)}
 .opening button:not(#reveal){display:none}
 #stage.opening #reveal{inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
 @media(max-aspect-ratio:6/5){
- #intro .wordmark{inset:13% 0 auto;width:95%}
+ #intro .wordmark{inset:0;width:100%}
  #stage #home::before{content:none}
  #stage #home{width:67px;padding:0}
  #home svg{display:block;width:63%;height:85%;margin:auto}
 }
 @media(prefers-reduced-motion:reduce){#universe canvas{display:block}}
+.rivals{position:absolute;inset:0;background:url(art/duality.png) center 16%/100% auto no-repeat;mask:radial-gradient(ellipse 25% 28% at 19% 42%,black,transparent),radial-gradient(ellipse 25% 28% at 81% 42%,black,transparent);animation:appear 7s ease-in-out infinite}
+.duel,.rivals{transition:filter .32s}
+.opening:has(#reveal[aria-pressed=true]) :is(.rivals,.duel){filter:opacity(0)}
+.flight{animation:flight 7s infinite;filter:drop-shadow(0 0 5px currentColor)}
+.flare{animation:flash 7s infinite;filter:drop-shadow(0 0 12px #ff9b22)}
+.sparks{animation:sparks 7s infinite}
+@keyframes appear{0%,100%{opacity:.08}32%,48%{opacity:.61}72%{opacity:.16}}
+@keyframes flight{0%,24%{opacity:0;transform:translate(-610px,-28px) rotate(7deg)}30%{opacity:1}48%{opacity:1;transform:translate(0,0)}49%,100%{opacity:0;transform:none}}
+@keyframes flash{0%,47%,72%,100%{opacity:0}49%{opacity:1}54%{opacity:.45}57%{opacity:.65}}
+@keyframes sparks{0%,47%{opacity:0;transform:scale(.03)}50%{opacity:1}69%,100%{opacity:0;transform:scale(1.9)}}
+.story{background:black;opacity:0;color:#fff4d6;text-shadow:0 2px 14px #1d0800}
+.story img{width:100%;height:100%;object-fit:cover;mask:none;aspect-ratio:auto}
+#palace #effects{height:100%!important;width:100%!important;margin:0!important}
+#birth:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse at 58% 47%,#fbc06523,transparent 45%);animation:breathe 5s ease-in-out infinite alternate}
+@keyframes breathe{from{opacity:.12}to{opacity:.94}}
+#palace img{transform-origin:50% 63%}
+#birth img{object-position:66% center;transform-origin:63% 51%}
+.caption{position:absolute;top:35%;left:6%;width:34%;font-family:Georgia,serif}
+.caption small{font-size:clamp(11px,1.2vw,21px);letter-spacing:.4em;color:#f5c377}
+.caption h2{font-weight:400;font-size:clamp(42px,6.6vw,130px);line-height:1;letter-spacing:-.045em;margin:.23em 0}
+.caption p{font-size:clamp(15px,1.4vw,29px);line-height:1.5;max-width:29em}
+#palace .caption{top:auto;bottom:13%;left:0;width:100%;text-align:center;background:radial-gradient(ellipse,#240801ad,transparent 69%);padding:3% 0}
+#palace h2{font-size:clamp(36px,4vw,85px)}
+.later button:not(#reveal){text-shadow:0 1px 8px #000;color:#ffe3aa;font:clamp(11px,1vw,18px) Georgia;letter-spacing:.18em;text-transform:uppercase}
+#stage.later :is(#chapters,#next)::before{content:attr(aria-label)}
+#stage.later #home::before{content:none!important}
+.later #home svg{display:block;width:65%;height:80%;margin:auto}
+#stage.later #sound::before{content:"Sound off"!important}
+#stage.later #sound[aria-pressed=true]::before{content:"Sound on"!important}
+.later #sound::after{display:none}
+#stage.later #next{background:radial-gradient(ellipse,#14090299,transparent 74%)}
+dialog{max-height:90dvh}
+dialog button{font-size:clamp(23px,3.3vw,45px);margin:9px auto}
+@media(max-aspect-ratio:6/5){
+ .rivals{background-position:center;mask:radial-gradient(ellipse 28vw 25vw at 19% 50%,black,transparent),radial-gradient(ellipse 28vw 25vw at 81% 50%,black,transparent)}
+ #birth:after{content:'';position:absolute;inset:0;background:linear-gradient(#12080355,transparent 30% 54%,#130700ef 94%)}
+ #birth .caption{z-index:1;top:auto;bottom:9%;width:88%}
+ #birth h2 br{display:none}
+ #birth h2 br:after{content:" "}
+ .caption p{margin:.4em 0}
+}
+@media(prefers-reduced-motion:reduce){.duel{display:none}.rivals{opacity:.3}}
+#stage.later #home svg{position:absolute;inset:0;margin:auto}
+.story .caption{z-index:2}
+#stage.later{background:#130802}
+#stage.later button{z-index:3}
+#stage.later::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#17090173,transparent 15% 82%,#16070180)}
+
 
 

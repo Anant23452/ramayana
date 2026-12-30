@@ -1,5 +1,5 @@
 const el=id=>document.getElementById(id)
-const stage=el('stage'), panels=['intro','folio','city'].map(el)
+const stage=el('stage'), panels=['intro','folio','city','palace','birth'].map(el)
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const state={progress:0,x:0,y:0,hover:false}
 let smooth
@@ -249,6 +249,7 @@ function explore(cx,cy){
  if(k<.01){x=px;y=py;zone=x<rect.width*.35?0:x<rect.width*.65?1:y<rect.height*.66?2:3}
  clearTimeout(fadeTimer)
  reveal(true)
+ fadeTimer=setTimeout(()=>reveal(false),2500)
 }
 target.onpointermove=e=>{if(e.pointerType!=='touch'||e.buttons)explore(e.clientX,e.clientY)}
 target.onpointerdown=e=>explore(e.clientX,e.clientY)
@@ -261,6 +262,7 @@ function visit(i){
  const b=universe.getBoundingClientRect()
  selection=(i+4)%4
  explore(b.left+b.width*[.23,.5,.78,.78][selection],b.top+b.height*(selection===3?.76:.56))
+ clearTimeout(fadeTimer)
 }
 target.onclick=e=>{if(e.detail===0)visit(state.hover?selection+1:selection)}
 target.onkeydown=e=>{
@@ -277,9 +279,15 @@ function fade(x){
  return v*v*(3-2*v)
 }
 function sync(){
- const p=state.progress=2*clamp(scrollY/max())
+ const p=state.progress=4*clamp(scrollY/max())
  const a=fade(p),b=fade(p-1),index=Math.round(p)
- const visibility=[1-a,a*(1-b),b]
+ const c=fade((p-2-.23)*1.44),d=fade((p-3-.18)*1.56)
+ const visibility=[1-a,a*(1-b),b*(1-c),c*(1-d),d]
+ state.crossing=clamp((p-2.34)/1.4)
+ state.arrival=d
+ stage.classList.toggle('later',index>=3)
+ el('palace').querySelector('.caption').style.opacity=clamp((p-2.78)*5)*clamp((3.31-p)*5)
+ el('birth').querySelector('.caption').style.opacity=clamp((p-3.59)*3.8)
  panels.forEach((panel,i)=>{
    panel.style.opacity=visibility[i]
    panel.style.visibility=visibility[i]?'visible':'hidden'
@@ -288,12 +296,16 @@ function sync(){
  if(!reduce){
    panels[0].style.transform='none'
    panels[1].style.transform='scale('+(1+.09*(1-a)+.52*b)+')'
-   panels[2].style.transform='scale('+(1+.13*(1-b))+')'
+   const push=clamp((p-2.02)*1.26)
+   panels[2].style.transformOrigin='63% 25%'
+   panels[2].style.transform='scale('+(1+.13*(1-b)+1.62*push*push)+')'
+   el('palace').querySelector('img').style.transform='scale('+(1+state.crossing*1.5)+')'
+   el('birth').querySelector('img').style.transform='scale('+(1+.075*clamp((p-3.42)*1.72))+')'
  }
  el('river').style.strokeDashoffset=1-clamp((p-.58)*2)
  stage.classList.toggle('opening',index===0)
  el('reveal').hidden=index!==0
- el('next').setAttribute('aria-label',['Scroll to begin','Enter Ayodhya','Return to opening'][index])
+ el('next').setAttribute('aria-label',['Scroll to begin','Enter Ayodhya','The Royal Palace','The Birth of Rama','Return to opening'][index])
  if(index)reveal(false)
 }
 addEventListener('scroll',sync,{passive:true})
@@ -302,12 +314,12 @@ sync()
 const menu=document.querySelector('dialog')
 function go(i){
  if(menu.open) menu.close()
- const target=max()*i/2
+ const target=max()*i/4
  if(smooth?.scrollTo) smooth.scrollTo(target,{duration:1.65})
  else window.scrollTo({top:target,behavior:reduce?'instant':'smooth'})
 }
 el('home').onclick=()=>go(0)
-el('next').onclick=()=>go((Math.round(state.progress)+1)%3)
+el('next').onclick=()=>go((Math.round(state.progress)+1)%5)
 el('chapters').onclick=()=>{smooth?.stop();menu.showModal()}
 menu.onclose=()=>smooth?.start()
 el('close').onclick=()=>menu.close()
