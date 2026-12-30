@@ -1,8 +1,8 @@
 const el=id=>document.getElementById(id)
-const stage=el('stage'), panels=['intro','folio','city','palace','birth','ashram','mithila','exile','lanka'].map(el)
+const stage=el('stage'), panels=['intro','folio','city','palace','birth','ashram','mithila','exile','lanka','search'].map(el)
 const end=panels.length-1
-const labels=['Scroll to begin','Enter Ayodhya','The Royal Palace','The Birth of Rama','The First Arrow','Mithila','Into the Forest','The Abduction','Return to opening']
-document.querySelector('main').style.height=(100+145*end)+'svh'
+const labels=['Scroll to begin','Enter Ayodhya','The Royal Palace','The Birth of Rama','The First Arrow','Mithila','Into the Forest','The Abduction','The Empty Hut','Return to opening']
+const duelAnimations=[]
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const state={progress:0,x:0,y:0,hover:false}
 let smooth
@@ -17,11 +17,14 @@ if(!reduce){
       const angle=Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI
       return {offset:.21+.27*i/120,transform:'translate('+a.x+'px,'+a.y+'px) rotate('+angle+'deg)'}
     })
-    const clock=trace.getAnimations()[0]
     const motion=trace.nextElementSibling.animate([
       {...frames[0],offset:0},...frames,{...frames.at(-1),offset:1}
     ],{duration:7000,iterations:Infinity})
-    if(clock)clock.ready.then(()=>{motion.startTime=clock.startTime})
+    motion.pause()
+  }
+  for(const track of document.querySelector('.duel').getAnimations({subtree:true})){
+    track.pause()
+    duelAnimations.push(track)
   }
   import('https://cdn.jsdelivr.net/npm/locomotive-scroll@5.0.0/+esm')
     .then(({default:Scroll})=>{
@@ -263,6 +266,7 @@ function reveal(on){
  if(!raf)raf=requestAnimationFrame(draw)
 }
 function explore(cx,cy){
+ if(scrollY>0&&!reduce)return
  const rect=universe.getBoundingClientRect()
  px=cx-rect.left;py=cy-rect.top
  if(k<.01){x=px;y=py;zone=x<rect.width*.35?0:x<rect.width*.65?1:y<rect.height*.66?2:3}
@@ -294,8 +298,58 @@ function fade(x){
  const v=clamp((x-.18)/.64)
  return v*v*(3-2*v)
 }
+// Reserve scroll distance for the duel and the crossing without moving
+// the existing manuscript, river and palace camera cues.
+const openingSpan=reduce?0:.74, voyageSpan=reduce?0:1.5
+const distance=end+openingSpan+voyageSpan
+document.querySelector('main').style.height=(100+145*distance)+'svh'
+const route=el('route')
+const wideRoute=route.getAttribute('d')
+let routeLength=0, compact=false
+function fitSky(){
+ compact=matchMedia('(max-aspect-ratio:6/5)').matches
+ el('sky').setAttribute('viewBox',compact?'0 0 1000 900':'0 0 1600 900')
+ route.setAttribute('d',compact?
+   'M45 438C298 241 375 405 605 316S1090 505 725 560Q345 583 655 432':wideRoute)
+ routeLength=route.getTotalLength()
+}
+fitSky()
+addEventListener('resize',fitSky)
+function crossing(u){
+ const point=route.getPointAtLength(routeLength*u)
+ const depth=(compact ? .77 : 1)*(1-.73*fade((u-.31)*1.45))
+ const angle=-9+16*Math.sin(8*u)
+ el('craft').setAttribute('transform',`translate(${point.x} ${point.y}) rotate(${angle}) scale(${depth})`)
+ route.style.strokeDashoffset=1-u
+ const flap=Math.sin(65*u)
+ const approach=clamp((u-.25)/.26)
+ const fall=clamp((u-.51)/.2)
+ const x=point.x+(1-approach)*(compact?280:550)+(compact?45:130)-fall*890
+ const y=point.y+245-approach*(compact?123:192)+fall*fall*610
+ el('jatayu').setAttribute('transform',`translate(${x} ${y}) rotate(${-26+fall*140}) scale(${.65+.34*approach})`)
+ el('wings').setAttribute('transform',`scale(1 ${.7+.65*flap})`)
+ el('jatayu').style.opacity=clamp((u-.21)*11)*(1-fall)
+ const defence=clamp((u-.27)*14),arrival=clamp((u-.62)*14)
+ const verses=el('lanka').querySelectorAll('p')
+ ;[1-defence,defence-arrival,arrival].forEach((value,i)=>{
+   verses[i].style.opacity=value
+   verses[i].style.transform='translateY('+((1-value)*9)+'px)'
+ })
+}
+function scrollDuel(raw){
+ const amount=clamp(raw/openingSpan)
+ if(raw>0)reveal(false)
+ el('intro').classList.toggle('resting',raw===0)
+ const time=7000*(.13+amount*.65)
+ for(const animation of duelAnimations)animation.currentTime=time
+ el('intro').style.setProperty('--light',fade(amount*1.65))
+}
 function sync(){
- const p=state.progress=end*clamp(scrollY/Math.max(1,max()))
+ const raw=distance*clamp(scrollY/Math.max(1,max()))
+ const v=raw-openingSpan-8
+ const p=state.progress=Math.max(0,raw-openingSpan)-Math.min(voyageSpan,Math.max(0,v))
+ if(!reduce&&p<1)scrollDuel(raw)
+ if(p>7.1&&p<8.9)crossing(reduce ? .43 : clamp((v+.44)/(voyageSpan+.6)))
  const a=fade(p),b=fade(p-1),index=Math.round(p)
  const c=fade((p-2-.23)*1.44),d=fade((p-3-.18)*1.56)
  const visibility=[1-a,a*(1-b),b*(1-c),c*(1-d),d*(1-fade(p-4))]
@@ -339,7 +393,7 @@ addEventListener('resize',sync)
 const menu=document.querySelector('dialog')
 function go(i){
  if(menu.open) menu.close()
- const target=max()*i/end
+ const target=max()*(i+(i?openingSpan:0)+(i>8?voyageSpan:0))/distance
  if(smooth?.scrollTo) smooth.scrollTo(target,{duration:1.65})
  else window.scrollTo({top:target,behavior:reduce?'instant':'smooth'})
 }

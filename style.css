@@ -2,7 +2,7 @@
 html,body{margin:0;background:#030303;color:#ffefcb;scrollbar-width:none}
 body::-webkit-scrollbar{display:none}
 main{height:1260svh}
-#stage{position:fixed;inset:0;margin:auto;width:min(100vw,195dvh);height:min(100dvh,65vw);overflow:hidden;isolation:isolate;animation:light .9s both}
+#stage{position:fixed;inset:0;margin:auto;width:min(100vw,195dvh);height:min(100dvh,65vw);overflow:hidden;isolation:isolate}
 section,section img,svg,canvas,#curtain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 section{transform-origin:50% 60%;overflow:hidden}
 #folio,#city{opacity:0}
@@ -63,12 +63,14 @@ section img{mask:linear-gradient(transparent 5%,black 14% 84%,transparent 93%)}
 
 
 
-@keyframes light{from{opacity:0}to{opacity:1}}
+
 #home svg{display:none}
 html,body{background:#01040a}
-#intro{background:radial-gradient(ellipse 38% 46% at 12% 48%,#0c2a4a,transparent),radial-gradient(ellipse 36% 45% at 88% 48%,#0b2442,transparent),linear-gradient(#01040a,#030a14 48%,#01040a);isolation:isolate}
+#intro{background:radial-gradient(ellipse 38% 46% at 12% 48%,#0c2a4a,transparent),radial-gradient(ellipse 36% 45% at 88% 48%,#420e16,transparent),linear-gradient(#01040a,#030a14 48%,#01040a);isolation:isolate}
 #intro .wordmark image{filter:contrast(1.15)}
-#intro .trace,#intro .flight{color:#78caff}
+#intro .duel *{animation-play-state:paused}
+#intro .duel>g:nth-child(2){color:#ff634a}
+#intro:before{content:"";position:absolute;inset:0;opacity:var(--light,0);background:radial-gradient(ellipse 29% 42% at 20% 45%,#154882,transparent),radial-gradient(ellipse 29% 42% at 80% 45%,#931d19,transparent)}
 #intro .wave{stroke:#a6dcff}
 #intro .wordmark{
  inset:0;width:99%;height:auto;aspect-ratio:1672/340;
@@ -86,8 +88,11 @@ html,body{background:#01040a}
  #home svg{display:block;width:63%;height:85%;margin:auto}
 }
 @media(prefers-reduced-motion:reduce){#universe canvas{display:block}}
-.rivals{position:absolute;inset:0;background:url(art/duality.png) center 16%/100% auto no-repeat;mask:radial-gradient(ellipse 25% 28% at 19% 42%,black,transparent),radial-gradient(ellipse 25% 28% at 81% 42%,black,transparent);opacity:.33;mix-blend-mode:luminosity}
+.rivals{position:absolute;inset:0;background:url(art/duality.png) center 16%/100% auto no-repeat;mask:radial-gradient(ellipse 25% 28% at 19% 42%,black,transparent),radial-gradient(ellipse 25% 28% at 81% 42%,black,transparent);opacity:calc(.24 + var(--light,0)*.71);mix-blend-mode:luminosity;transform:scale(calc(1 + var(--light,0)*.065))}
 .duel,.rivals{transition:filter .32s}
+#stage:has(#intro.resting) #effects{display:none}
+#intro:not(.resting) #universe{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#intro:not(.resting) #universe{visibility:visible}}
 .opening:has(#reveal[aria-pressed=true]) :is(.rivals,.duel){filter:opacity(0)}
 .flight{animation:flight 7s infinite;filter:drop-shadow(0 0 5px currentColor)}
 .flare{animation:flash 7s infinite;filter:drop-shadow(0 0 12px #ff9b22)}
@@ -157,7 +162,7 @@ dialog button{font-size:clamp(23px,3.3vw,45px);margin:9px auto}
 @media(prefers-reduced-motion:reduce){#birth p span:first-child{display:none}}
 .epic .vista{position:absolute;inset:0;transform-origin:65% 46%}
 .epic img{object-position:70% center}
-#mithila img{object-position:80% center}
+#mithila img{object-position:61% center}
 .epic:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#080708b5,transparent 56%)}
 .epic .caption{top:34%;width:35%}
 .epic h2{font-size:clamp(40px,5.4vw,110px);text-wrap:balance}
@@ -193,7 +198,23 @@ dialog button{font-size:clamp(20px,2.1vw,37px);margin:3px auto}
  .epic:not(#ashram) img{height:69%}
 }
 @media(prefers-reduced-motion:reduce){#intro .wordmark{display:block}}
-#lanka img{object-position:83% center}
+#lanka img{object-position:80% center}
+#search img{object-position:91% center}
+#sky{width:100%;height:100%;margin:0}
+#route{opacity:.57}
+#craft{filter:drop-shadow(0 6px 10px #15070680)}
+#lanka .verses{display:grid}
+#lanka .verses p{grid-area:1/1;animation:none}
+#lanka .vista:after{pointer-events:none}
+@media(max-aspect-ratio:6/5){
+ #sky{height:61%;top:7%;aspect-ratio:auto}
+ #lanka .caption{bottom:9%}
+}
+@media(prefers-reduced-motion:reduce){
+ #sky{display:block}
+ #lanka .verses p:first-child{opacity:1!important;transform:none!important}
+ #lanka .verses p:not(:first-child){display:none}
+}
 #stage.later #next{font-size:clamp(10px,1vw,18px)}
 @media(max-aspect-ratio:6/5){#stage.later #next{width:auto}}
 @media(min-aspect-ratio:6/5){

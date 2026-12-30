@@ -2,7 +2,7 @@
 
 Run `npm start` with Node.js 18 or later, then open http://127.0.0.1:5173/. No install or build step is required. A static host can also serve the front end directly.
 
-Move the pointer or touch the midnight blue opening. The water lens shows Rama’s eye on the left, a blooming lotus in the middle, and Sita’s eye or smile on the right. Use arrow keys with focus on the opening to explore, or Escape to hide the lens. Scroll, use the bottom marker, or open Chapters to travel between the opening, the illustrated folio, Ayodhya, the royal palace, Rama’s birth, the brothers’ archery lesson, the wedding, exile and Sita’s abduction. The bow returns to the beginning. Sound toggles synthesized wind ambience.
+Move the pointer or touch the midnight blue opening. The water lens shows Rama’s eye on the left, a blooming lotus in the middle, and Sita’s eye or smile on the right. Use arrow keys with focus on the opening to explore, or Escape to hide the lens. Scroll, use the bottom marker, or open Chapters to travel between the opening, the illustrated folio, Ayodhya, the royal palace, Rama’s birth, the brothers’ archery lesson, the wedding, exile, Sita’s abduction and the brothers’ return to Panchavati. The bow returns to the beginning. Sound toggles synthesized wind ambience.
 
 ## Structure
 
@@ -14,6 +14,6 @@ Move the pointer or touch the midnight blue opening. The water lens shows Rama�
 
 Ayodhya uses a clean riverfront backdrop with a separate WebGL scene for the boat and rower, rippling surface, pennants, birds, and people on the steps. The boat position drives the wake and the oar drives expanding ripples. A network connection is needed for Locomotive Scroll and Three.js. If unavailable, native scrolling and the original local artwork remain accessible. Reduced motion skips the external scripts and SVG animations.
 
-Move the pointer outside the opening to see the arrows meet in the title. Over the river, steer with a pointer or tap the water. Faster sweeps briefly increase the current and rowing speed. The palace uses a moving perspective camera and projected architecture. The camera slowly moves closer to a still portrait of Rama in Kausalya’s arms as the light shifts.
+The opening rests until pointer or scroll input. Scroll to light the portraits and bring the two arrows together in the title. Over the river, steer with a pointer or tap the water. Faster sweeps briefly increase the current and rowing speed. The palace uses a moving perspective camera and projected architecture. The camera slowly moves closer to a still portrait of Rama in Kausalya’s arms as the light shifts.
 
-The First Arrow uses an animated Canvas figure composited over the ashram. The draw, release and follow-through share coordinates with the bow and arrow. Reduced motion shows a held pose. Subsequent scenes use camera moves and atmospheric layers over original still artwork. The chapter menu skips directly between major events.
+The First Arrow uses an animated Canvas figure composited over the ashram. The draw, release and follow-through share coordinates with the bow and arrow. Reduced motion shows a held pose. The wedding focuses on joined hands beside the fire. Scroll through The Abduction to move the Pushpaka Vimana along an SVG path, meet Jatayu and approach Lanka. Reverse the scroll to retrace the flight. The chapter menu skips directly between major events.
