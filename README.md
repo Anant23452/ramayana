@@ -2,7 +2,7 @@
 
 Run `npm start` with Node.js 18 or later, then open http://127.0.0.1:5173/. No install or build step is required. A static host can also serve the front end directly.
 
-Move the pointer or touch the midnight blue opening. The water lens shows Rama’s eye on the left, a blooming lotus in the middle, and Sita’s eye or smile on the right. Use arrow keys with focus on the opening to explore, or Escape to hide the lens. Scroll, use the bottom marker, or open Chapters to travel between the opening, the illustrated folio, Ayodhya, the royal palace, Rama’s birth, the brothers’ archery lesson, the wedding, exile, Sita’s abduction and the brothers’ return to Panchavati. The bow returns to the beginning. Sound toggles synthesized wind ambience.
+Move the pointer or touch the midnight blue opening. The water lens shows Rama’s eye on the left, a blooming lotus in the middle, and Sita’s eye or smile on the right. Use arrow keys with focus on the opening to explore, or Escape to hide the lens. Scroll, use the bottom marker, or open Chapters to travel between the opening, the illustrated folio, Ayodhya, the royal palace, Rama’s birth, the brothers’ archery lesson, the wedding, exile, Sita’s abduction and the brothers’ return to Panchavati and the meeting with Hanuman. The bow returns to the beginning. Sound toggles synthesized wind ambience.
 
 ## Structure
 
@@ -16,4 +16,6 @@ Ayodhya uses a clean riverfront backdrop with a separate WebGL scene for the boa
 
 The opening rests until pointer or scroll input. Scroll to light the portraits and bring the two arrows together in the title. Over the river, steer with a pointer or tap the water. Faster sweeps briefly increase the current and rowing speed. The palace uses a moving perspective camera and projected architecture. The camera slowly moves closer to a still portrait of Rama in Kausalya’s arms as the light shifts.
 
-The First Arrow uses an animated Canvas figure composited over the ashram. The draw, release and follow-through share coordinates with the bow and arrow. Reduced motion shows a held pose. At Mithila, scroll to bring the two hands together. The Abduction uses four illustrated camera shots, from Jatayu’s eye to an aerial view of Lanka through a Three.js pavilion. A turning manuscript leads into Rama’s Vow. Scroll backward to reverse the sequence, or use the bottom-right controls to advance by shot. The chapter menu skips directly between major events.
+The First Arrow uses an animated Canvas figure composited over the ashram. The draw, release and follow-through share coordinates with the bow and arrow. Reduced motion shows a held pose. The wedding focuses on the ritual knot by the fire. Turn the illustrated page to enter the forest. After Jatayu falls, procedural clouds part above Lanka. A WebGL shader animates two waterfalls and ocean highlights on the island artwork.
+
+The final chapter moves from a cast shadow to a rear view of Hanuman. Scroll through the close-up to orbit the modeled gada. The camera circles the weapon while Hanuman’s face stays hidden. The meeting is an artistic interpretation. Use the chapter menu to jump between scenes or the lower-right control to advance one shot at a time.

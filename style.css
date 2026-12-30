@@ -199,12 +199,25 @@ dialog button{font-size:clamp(20px,2.1vw,37px);margin:3px auto}
 }
 @media(prefers-reduced-motion:reduce){#intro .wordmark{display:block}}
 #stage.later{background:black}
-#mithila .vista:before{content:"";position:absolute;inset:-12%;background:linear-gradient(#2c0a0366,#300604b5),url(art/mithila.png) center/cover;filter:blur(32px)}
-.ritual{position:absolute;inset:0;transform:translateY(-9%);background:radial-gradient(ellipse at 58% 35%,#ffb13c66,transparent 40%)}
-.ritual div{position:absolute;inset:0 -21%;margin:auto;aspect-ratio:1672/941;height:auto;background:url(art/hands.png) center/100% auto no-repeat}
-#groom{clip-path:inset(0 51% 0 0)}
-#bride{clip-path:inset(0 0 0 49%);filter:drop-shadow(-3px 8px 7px #2a09064a)}
-#mithila:after{background:linear-gradient(transparent 48%,#100404d6)}
+#silk{transform-origin:56% 51%;object-position:56% center}
+.firelight{position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(ellipse 23% 34% at 55% 16%,#ffb53d7a,transparent);animation:flicker 1.76s infinite alternate}
+@keyframes flicker{0%,32%,65%{opacity:.24}14%,41%,74%,100%{opacity:.73}28%,80%{opacity:.48}}
+#exilebook{object-position:54% center;transform-origin:56% 53%}
+#valley{opacity:0;transform-origin:67% 49%}
+#meeting .vista{overflow:hidden}
+#shadow{object-position:75% center;transform-origin:70% 44%}
+#guardian{opacity:0;object-position:74% center;transform-origin:79% 64%}
+#orbit{position:absolute;inset:0;opacity:0}
+#orbit:has(canvas){background:radial-gradient(ellipse at 66% 42%,#6b3415,#241006 33%,#060403 76%)}
+#orbit canvas,#arrival canvas{width:100%!important;height:100%!important;margin:0!important}
+#meeting .caption small{letter-spacing:.25em}
+@media(max-aspect-ratio:6/5){
+ #meeting .vista{top:5%;height:72%;mask:linear-gradient(transparent,black 8% 77%,transparent)}
+ #meeting .vista img{height:100%;mask:none;margin:0}
+ #meeting .caption{bottom:8%}
+ #orbit:has(canvas){background:radial-gradient(ellipse at center,#6b3415,#241006 33%,#060403 76%)}
+}
+#mithila:after{background:linear-gradient(25deg,#100304ea,transparent 54%)}
 #mithila .caption{top:auto;bottom:11%;width:52%}
 #mithila h2{font-size:clamp(37px,4.5vw,85px)}
 #mithila p{margin:.4em 0}
@@ -229,14 +242,9 @@ dialog button{font-size:clamp(20px,2.1vw,37px);margin:3px auto}
  #lanka .vista img,#search .vista img,#lanka .vista #arrival{height:100%;mask:none;margin:0}
  #fallen{object-position:95% 85%}
 }
-#arrival canvas{width:100%!important;height:100%!important;margin:0!important;filter:brightness(.74) saturate(.78) blur(1px)}
 #lanka .caption{text-shadow:0 2px 8px #120704,0 1px 3px black}
 @media(max-aspect-ratio:6/5){
  #mithila .caption{width:88%}
- .ritual{height:68%;top:5%;transform:none}
- .ritual div{inset:0 -26%}
- #groom{clip-path:inset(0 51.5% 0 0)}
- #bride{clip-path:inset(0 0 0 48.5%)}
  #arrival{height:69%;mask:linear-gradient(black 75%,transparent)}
  #lanka #arrival img{height:100%;mask:none}
  #lanka .caption{bottom:9%}

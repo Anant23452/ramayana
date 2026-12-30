@@ -1,7 +1,7 @@
 const el=id=>document.getElementById(id)
-const stage=el('stage'), panels=['intro','folio','city','palace','birth','ashram','mithila','exile','lanka','search'].map(el)
+const stage=el('stage'), panels=['intro','folio','city','palace','birth','ashram','mithila','exile','lanka','search','meeting'].map(el)
 const end=panels.length-1
-const labels=['Scroll to begin','Enter Ayodhya','The Royal Palace','The Birth of Rama','The First Arrow','Mithila','Into the Forest','The Abduction','Rama’s Vow','Return to opening']
+const labels=['Scroll to begin','Enter Ayodhya','The Royal Palace','The Birth of Rama','The First Arrow','Mithila','Into the Forest','The Abduction','Rama’s Vow','The chamber','Return to opening']
 const duelAnimations=[]
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const state={progress:0,x:0,y:0,hover:false}
@@ -301,9 +301,15 @@ function fade(x){
 // Extra scroll ranges hold the chapter while the camera changes shots.
 // Chapter links and native scroll both use this same distance map.
 const openingSpan=reduce?0:.74
-const weddingSpan=reduce?0:.91, voyageSpan=3.35, forestSpan=1.24
-const stops=panels.map((_,i)=>i+(i?openingSpan:0)+(i>6?weddingSpan:0)+(i>8?voyageSpan:0))
-const distance=stops[end]+forestSpan
+const holds=[0,0,0,0,0,0,reduce?0:.63,1.18,3.85,1.24,reduce?1:2.82]
+const stops=panels.map((_,i)=>i+(i?openingSpan:0)+holds.slice(0,i).reduce((sum,x)=>sum+x,0))
+const distance=stops[end]+holds[end]
+const cues={
+ 7:[[1,'Turn the page']],
+ 8:[[.35,'Jatayu'],[.57,'The fall'],[.93,'Lanka']],
+ 9:[[1,'The pursuit']],
+ 10:reduce?[[1,'Hanuman']]:[[.35,'The guardian'],[.62,'The gada'],[1,'Hanuman']]
+}
 document.querySelector('main').style.height=(100+145*distance)+'svh'
 const ease=(x,a,b)=>{const q=clamp((x-a)/(b-a));return q*q*(3-2*q)}
 const verseSets=[...document.querySelectorAll('.verses')].map(node=>[...node.children])
@@ -316,29 +322,55 @@ function narrate(lines,weights){
  })
 }
 function marriage(u){
- const reach=ease(u,.02,.74)
- const settle=ease(u,.67,.92)
- const nod=Math.sin(settle*Math.PI)
- el('groom').style.transform=`translate(${-8+19*reach}%,${5-5*reach+nod*.95}%) rotate(${(reach-1)*4}deg)`
- el('bride').style.transform=`translate(${8-19*reach}%,${-12+10*reach+settle*2.1+nod*.95}%) rotate(${(1-reach)*5}deg)`
+ if(!reduce)el('silk').style.transform='scale('+(1.24-.24*u)+')'
+}
+function exile(u){
+ const blend=reduce?Number(u>.5):ease(u,.38,.79)
+ el('valley').style.opacity=blend
+ el('exilebook').style.opacity=1-ease(blend,.8,1)
+ if(!reduce){
+   el('exilebook').style.transform='scale('+(1+.65*ease(u,0,.83))+')'
+   el('valley').style.transform='scale('+(1.19-.19*ease(u,.33,1))+')'
+ }
+}
+function meeting(u){
+ const hero=reduce?Number(u>.26):ease(u,.18,.34)
+ const orbit=reduce?0:ease(u,.36,.47)*(1-ease(u,.83,.96))
+ const backdrop=el('guardian')
+ el('shadow').style.opacity=1-hero
+ backdrop.style.opacity=hero
+ el('orbit').style.opacity=orbit
+ state.orbit=orbit
+ state.angle=clamp((u-.4)/.5)
+ if(!reduce){
+   el('shadow').style.transform='scale('+(1+.45*ease(u,0,.35))+')'
+   backdrop.style.transform='scale('+(1+.35*ease(u,.2,.45)-.35*ease(u,.84,1))+')'
+ }
+ const label=el('meeting').querySelector('h2')
+ const title=u<.27?'A Shadow':'Hanuman'
+ if(label.textContent!==title)label.textContent=title
+ narrate(verseSets[2],[1-hero,hero])
 }
 function crossing(u){
  const cut=(a,b)=>reduce?Number(u>(a+b)/2):ease(u,a,b)
- const attack=cut(.205,.285), fall=cut(.435,.51), coast=cut(.665,.735)
+ const attack=cut(.205,.285), fall=cut(.435,.51), coast=cut(.628,.69)
  const push=cut(.045,.286), impact=cut(.27,.446), descent=cut(.47,.68)
  el('gaze').style.opacity=1-ease(attack,.84,1)
  el('clash').style.opacity=attack*(1-ease(fall,.84,1))
  el('fallen').style.opacity=fall*(1-ease(coast,.84,1))
  el('arrival').style.opacity=coast
- state.deck=cut(.7,.98)
+ state.cloud=cut(.645,.93)
  state.shot=u
  if(!reduce){
    el('gaze').style.transform=`scale(${1+4.4*push*push})`
    el('clash').style.transform=`scale(${1.32-.29*impact}) rotate(${-5+5*impact}deg)`
    el('fallen').style.transform=`scale(${1.17-.17*descent})`
-   el('island').style.transform=`scale(${1+.22*state.deck})`
+   el('island').style.transform=`scale(${1.15-.15*state.cloud})`
  }
- narrate(verseSets[0],[1-attack,attack-fall,fall-coast,coast])
+ narrate(verseSets[0],[1-attack,attack-fall,fall-coast,cut(.76,.88)])
+ const title=el('lanka').querySelector('h2')
+ const name=u>.73?'Lanka':'The Abduction'
+ if(title.textContent!==name)title.textContent=name
 }
 function forest(u){
  const reveal=reduce?Number(u>.51):ease(u,.37,.67)
@@ -363,13 +395,15 @@ function scrollDuel(raw){
 }
 function sync(){
  const raw=distance*clamp(scrollY/Math.max(1,max()))
- const w=raw-stops[6],v=raw-stops[8],f=raw-stops[9]
- const p=state.progress=Math.min(end,Math.max(0,raw-openingSpan)-Math.min(weddingSpan,Math.max(0,w))-Math.min(voyageSpan,Math.max(0,v)))
+ const progress=i=>holds[i]?clamp((raw-stops[i])/holds[i]):1
+ const p=state.progress=clamp((Math.max(0,raw-openingSpan)-holds.reduce((n,h,i)=>n+h*progress(i),0))/end)*end
  if(!reduce&&p<1)scrollDuel(raw)
- if(p>5.1&&p<6.9)marriage(reduce?1:clamp((w+.26)/(weddingSpan+.24)))
- if(p>7.1&&p<8.9)crossing(clamp(v/voyageSpan))
- if(p>8.1)forest(clamp(f/forestSpan))
- state.turn=clamp((p-8.5)/.47)
+ if(p>5.1&&p<6.9)marriage(progress(6))
+ if(p>6.1&&p<7.9)exile(progress(7))
+ if(p>7.1&&p<8.9)crossing(progress(8))
+ if(p>8.1&&p<9.9)forest(progress(9))
+ if(p>9.1)meeting(progress(10))
+ state.turn=clamp((p-(p<8?6.5:8.5))/.47)
  const a=fade(p),b=fade(p-1),index=Math.round(p)
  const c=fade((p-2-.23)*1.44),d=fade((p-3-.18)*1.56)
  const visibility=[1-a,a*(1-b),b*(1-c),c*(1-d),d*(1-fade(p-4))]
@@ -379,7 +413,7 @@ function sync(){
    visibility.push((i===6||i===8)?alpha*(1-ease(local,.29,.5)):(i===7||i===9)?alpha*ease(local,-.5,-.32):alpha)
    panel.classList.toggle("arrived",Math.abs(local)<.5)
    panel.querySelector(".caption").style.opacity=clamp((.48-Math.abs(local))*6)
-   if(alpha&&!reduce&&i<8)panel.querySelector(".vista").style.transform=`scale(${1.055+.063*local})`
+   if(alpha&&!reduce&&i<6)panel.querySelector(".vista").style.transform=`scale(${1.055+.063*local})`
  }
  if(visibility[5])startLesson()
  state.crossing=clamp((p-2.34)/1.4)
@@ -405,11 +439,9 @@ function sync(){
  el('river').style.strokeDashoffset=1-clamp((p-.58)*2)
  stage.classList.toggle('opening',index===0)
  el('reveal').hidden=index!==0
- const beat=index===6&&w<weddingSpan-.09?['Join hands',stops[6]+weddingSpan]:
-   index===8?[[.35,'Jatayu'],[.58,'The fall'],[.78,'Lanka'],[1,'Over the sea']].filter(([q])=>q*voyageSpan>v+.12).map(([q,title])=>[title,stops[8]+q*voyageSpan])[0]:
-   index===9&&f<forestSpan-.14?['The pursuit',distance]:null
- state.nextBeat=beat?.[1]
- el('next').setAttribute('aria-label',beat?.[0]||labels[index])
+ const beat=cues[index]?.find(([q])=>q*holds[index]>raw-stops[index]+.09)
+ state.nextBeat=beat?stops[index]+beat[0]*holds[index]:undefined
+ el('next').setAttribute('aria-label',beat?.[1]||labels[index])
  if(index)reveal(false)
 }
 addEventListener('scroll',sync,{passive:true})

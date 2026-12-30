@@ -20,7 +20,9 @@ export function start(state,stage){
  resize()
  const hall=document.getElementById('palace')
  const passage=palacePass()
- const fly=pavilion(), arrival=document.getElementById('arrival')
+ const sea=islandPass(), arrival=document.getElementById('arrival')
+ const orbit=document.getElementById('orbit')
+ let mace
  const frame=renderer.domElement
  const wings=[]
  for(let i=0;i<3;i++){
@@ -74,7 +76,7 @@ export function start(state,stage){
 
  renderer.setAnimationLoop(ms=>{
    const t=ms*.001,p=state.progress
-   const turn=p>8?state.turn:Math.min(1,Math.max(0,(p-.32)/.61))
+   const turn=p>6?state.turn:Math.min(1,Math.max(0,(p-.32)/.61))
    sheet.visible=turn>0&&turn<1
    sheet.material.uniforms.turn.value=turn
    sheet.material.uniforms.alpha.value=Math.sin(Math.PI*turn)**2
@@ -88,14 +90,16 @@ export function start(state,stage){
    })
    if(p>1.17&&p<2.82) riverFrame?.(t)
    const inside=p>2.34&&p<3.74
-   if(p>=7.99&&p<=8.01&&state.shot>.66&&state.deck<.99){
-     if(frame.parentNode!==arrival)arrival.append(frame)
-     if(frame.width!==Math.floor(arrival.clientWidth*renderer.getPixelRatio())||
-        frame.height!==Math.floor(arrival.clientHeight*renderer.getPixelRatio())){
-       renderer.setSize(arrival.clientWidth,arrival.clientHeight,false)
+   const layer=p>9.1&&state.orbit>0?orbit:p>=7.99&&p<8.85&&state.shot>.62?arrival:null
+   if(layer){
+     if(frame.parentNode!==layer)layer.append(frame)
+     if(frame.width!==Math.floor(layer.clientWidth*renderer.getPixelRatio())||
+        frame.height!==Math.floor(layer.clientHeight*renderer.getPixelRatio())){
+       renderer.setSize(layer.clientWidth,layer.clientHeight,false)
      }
      frame.hidden=false
-     fly(renderer,state.deck,arrival)
+     if(layer===arrival)sea(renderer,t,layer,state.cloud)
+     else{mace??=gadaPass(); mace(renderer,t,layer,state.angle)}
      return
    }
    if(inside&&frame.parentNode!==hall){
@@ -586,52 +590,157 @@ function palacePass(){
    renderer.render(scene,camera)
  }
 }
-// A moving camera passes through the pavilion. The near railing and two
-// ranks of turned columns move at different rates against the distant city.
-function pavilion(){
- const scene=new T.Scene(),cam=new T.PerspectiveCamera(51,1,.02,30)
- const gold=new T.MeshStandardMaterial({color:0x85501e,metalness:.48,roughness:.31})
- const brass=new T.MeshStandardMaterial({color:0x54220b,metalness:.31,roughness:.5})
- const light=new T.DirectionalLight(0xffbc6b,4)
- light.position.set(3,4,1)
- scene.add(light,new T.HemisphereLight(0xffcb99,0x301004,1.6))
- const glint=new T.PointLight(0xffbe76,3.2)
- glint.position.set(-1,.3,1.7)
- scene.add(glint)
- const architecture=new T.Group()
- scene.add(architecture)
- function place(geometry,material,x,y,z){
-   const part=new T.Mesh(geometry,material)
-   part.position.set(x,y,z)
-   architecture.add(part)
-   return part
+
+// The two cascades use positions on the original 1672 x 941 plate.
+// Their flow stays locked to the cliffs when the camera pulls back.
+function islandPass(){
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,2)
+ camera.position.z=1
+ const plate=document.getElementById('island')
+ const art=new T.Texture(plate)
+ let ready=false
+ plate.decode().then(()=>{art.needsUpdate=true;ready=true}).catch(()=>{})
+ const uniforms={art:{value:art},time:{value:0},open:{value:0},aspect:{value:1}}
+ const mat=new T.ShaderMaterial({uniforms,transparent:true,
+  vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  fragmentShader:`varying vec2 st;
+  uniform sampler2D art;
+  uniform float time,open,aspect;
+  float hash(vec2 v){
+    vec3 a=fract(vec3(v.xyx)*vec3(.103,.113,.097));
+    a+=dot(a,a.yzx+33.33);
+    return fract((a.x+a.y)*a.z);
+  }
+  float noise(vec2 v){
+    vec2 i=floor(v),w=fract(v);
+    w=w*w*(3.-2.*w);
+    return mix(mix(hash(i),hash(i+vec2(1,0)),w.x),
+      mix(hash(i+vec2(0,1)),hash(i+1.),w.x),w.y);
+  }
+  float vapor(vec2 v){
+    float n=0.;
+    for(int j=0;j<5;j++){
+      n+=noise(v)*exp2(-float(j)-1.);
+      v=mat2(1.63,1.23,-1.23,1.63)*v+4.7;
+    }
+    return n;
+  }
+  float cascade(vec2 d,float height,float width,float drift){
+    float k=d.y/height;
+    if(k<-.1||k>1.36)return 0.;
+    float x=d.x-drift*k*k;
+    float edge=1.-smoothstep(.48,1.,abs(x)/(width*(1.+.45*k)));
+    float bands=noise(vec2(x*.28,d.y*.042-time*5.));
+    float flow=edge*smoothstep(0.,.08,k)*(1.-smoothstep(.86,1.06,k))*bands;
+    float spray=exp(-pow(abs(k-1.)*7.,2.)-x*x/2200.)*noise(d*.06-time*1.6);
+    return flow*.43+spray*.39;
+  }
+  void main(){
+    vec2 q=st-.5;
+    float ratio=aspect/1.777;
+    vec2 uv=q*vec2(min(1.,ratio),min(1.,1./ratio))/(1.21-.21*open)+.5;
+    if(ratio<.8)uv=q*vec2(.84,.84/ratio)/(1.24-.24*open)+vec2(.5,.44);
+    vec2 p=vec2(uv.x,1.-uv.y)*vec2(1672.,941.);
+    float ocean=smoothstep(682.,724.,p.y)*(1.-smoothstep(813.,898.,p.y));
+    float wave=sin(p.y*.55+time*2.8+sin(p.x*.08))+sin(p.y*.23-time*1.6+p.x*.021);
+    vec3 col=texture2D(art,uv+ocean*vec2(.002,.0015)*wave).rgb;
+    col+=vec3(1.,.79,.46)*ocean*.13*smoothstep(1.45,2.,wave);
+    float froth=cascade(p-vec2(421,459),122.,21.,-29.)+cascade(p-vec2(1104,492),158.,27.,10.);
+    col=mix(col,vec3(1.,.96,.87),froth);
+    vec2 v=q*vec2(aspect,1.);
+    float haze=vapor(v*3.+vec2(open*1.2+time*.025,-open));
+    col*=.61+.39*smoothstep(.18,.69,haze+open*.33);
+    float border=smoothstep(0.,.09,uv.y)*(1.-smoothstep(.9,1.,uv.y));
+    vec3 sky=mix(vec3(.035,.06,.09),vec3(.99,.58,.21),smoothstep(.43,1.,st.y));
+    col=mix(sky*(.36+haze*.63),col,border);
+    if(open<.999){
+      float n=vapor(v*(3.1-open*1.2)+vec2(time*.04,-open*2.1));
+      float shade=.42*haze+.58*n;
+      vec3 clouds=mix(vec3(.15,.16,.21),vec3(1.,.83,.62),smoothstep(.22,.78,shade));
+      float edge=length(v*vec2(.66,1.))*.42;
+      col=mix(col,clouds,smoothstep(-.12,.12,shade+edge+.06-open*1.34));
+    }
+    gl_FragColor=vec4(col,1.);
+  }`
+ })
+ scene.add(new T.Mesh(new T.PlaneGeometry(2,2),mat))
+ return (renderer,t,node,progress)=>{
+   if(!ready){renderer.clear();return}
+   uniforms.time.value=t
+   uniforms.open.value=progress
+   uniforms.aspect.value=node.clientWidth/node.clientHeight
+   renderer.render(scene,camera)
  }
- const profile=[[.21,-2],[.22,-1.13],[.19,-1.1],[.19,-1],[.145,-.97],[.17,-.93],[.16,-.89],[.116,-.86],[.1,-.22],[.116,-.2],[.116,-.17],[.1,-.15],[.09,.61],[.14,.64],[.17,.73],[.12,.81],[.19,.84],[.22,.93],[.22,2]]
- const shaft=new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),28)
- const trim=new T.TorusGeometry(.14,.017,8,30)
- for(const side of [-1,1]){
-   for(const z of [0,.95]){
-     const x=side*(z?1.19:1.38)
-     place(shaft,gold,x,0,z)
-     for(const y of [-.94,-.86,.64,.78,.82])place(trim,gold,x,y,z).rotation.x=Math.PI/2
-   }
+}
+// A full revolution around a fluted gada. The camera stays below the
+// shoulder so the cut back to the rear portrait never exposes a face.
+function gadaPass(){
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(43,1,.05,45)
+ const gold=new T.MeshStandardMaterial({color:0xe19a44,metalness:.63,roughness:.31})
+ const old=new T.MeshStandardMaterial({color:0x935326,metalness:.48,roughness:.44})
+ const bright=new T.MeshStandardMaterial({color:0xffca69,metalness:.55,roughness:.28})
+ const stone=new T.MeshStandardMaterial({color:0x72100b,roughness:.19})
+ const gada=new T.Group()
+ scene.add(gada)
+ gada.rotation.z=.42
+ function part(geometry,material,y=0){
+   const m=new T.Mesh(geometry,material)
+   m.position.y=y
+   gada.add(m)
+   return m
  }
- for(const y of [-.82,-.91,-1.33,1.11,1.2]){
-   place(new T.BoxGeometry(7,.086,.18),brass,0,y,0)
-   place(new T.CylinderGeometry(.03,.03,7,16),gold,0,y+.04,.1).rotation.z=Math.PI/2
+ const form=new T.SphereGeometry(.91,288,96)
+ const pos=form.attributes.position
+ for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+   const a=Math.atan2(x,z)
+   const rib=1+.083*Math.cos(a*16+Math.abs(y)*1.65)*Math.pow(Math.abs(y),.33)
+   pos.setXYZ(i,x*rib,y*.94,z*rib)
  }
- const lattice=new T.TorusGeometry(.135,.017,8,24)
- for(let i=-13;i<=13;i++){
-   const ring=place(lattice,gold,i*.274,-1.11,0)
-   ring.scale.y=1.52
-   place(new T.OctahedronGeometry(.048),gold,i*.274,-1.11,0)
+ form.computeVertexNormals()
+ part(form,gold)
+ const turn=(profile,metal)=>part(new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),96),metal)
+ turn([[.001,-1.29],[.19,-1.06],[.16,-1.01],[.32,-.98],[.36,-.9],[.27,-.8],[.34,-.74],[.43,-.72],[.48,-.65]],gold)
+ turn([[.52,.66],[.48,.75],[.32,.84],[.4,.91],[.33,1],[.27,1.04],[.19,1.42],[.14,1.47],[.125,3.75],[.22,3.82],[.24,3.95],[.001,4.17]],old)
+ turn([[.92,-.14],[.96,-.12],[.964,.12],[.92,.14]],old)
+ for(const [y,r,w] of [[-.95,.32,.035],[-.8,.43,.04],[-.71,.54,.035],[-.15,.945,.04],[.15,.945,.04],[.7,.55,.038],[.8,.43,.035],[.96,.365,.028],[1.44,.205,.032],[1.53,.15,.03],[3.75,.15,.03]]){
+   part(new T.TorusGeometry(r,w,12,96),bright,y).rotation.x=Math.PI/2
  }
- return (renderer,u,node)=>{
-   cam.aspect=node.clientWidth/node.clientHeight
-   cam.updateProjectionMatrix()
-   architecture.scale.x=cam.aspect/1.75
-   cam.position.set(.14*(1-u)*cam.aspect,-.04+.08*u,3.35-3.4*u)
-   cam.rotation.z=(1-u)*.052
-   renderer.render(scene,cam)
+ const gem=new T.OctahedronGeometry(.085),bead=new T.SphereGeometry(.026,10,8)
+ for(let i=0;i<48;i++){
+   const a=i*Math.PI/24
+   const jewel=part(i%2?bead:gem,i%2?bright:i%6?gold:stone)
+   jewel.position.set(.968*Math.sin(a),0,.968*Math.cos(a))
+   jewel.rotation.y=a
+   jewel.scale.y=1.26
+ }
+ const helix=[]
+ for(let i=0;i<=500;i++){
+   const phi=i*.21
+   helix.push(new T.Vector3(.137*Math.cos(phi),1.54+i*.00437,.137*Math.sin(phi)))
+ }
+ part(new T.TubeGeometry(new T.CatmullRomCurve3(helix),550,.016,7,false),bright)
+ scene.add(new T.HemisphereLight(0xffd6ad,0x552d1f,1.36))
+ for(const [x,y,z,p,c] of [[3,3,1,55,0xffcd83],[-2,2,-2,48,0xff893a],[-3,-1,2,20,0xffdaa3]]){
+   const light=new T.PointLight(c,p)
+   light.position.set(x,y,z)
+   scene.add(light)
+ }
+ const points=new T.BufferGeometry()
+ points.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1950},()=>Math.random()*12-6),3))
+ const dust=new T.Points(points,new T.PointsMaterial({size:.016,color:0xffbf63,transparent:true,opacity:.64}))
+ scene.add(dust)
+ return (renderer,t,node,angle)=>{
+   const theta=angle*Math.PI*2
+   const aspect=node.clientWidth/node.clientHeight
+   camera.aspect=aspect
+   const r=(3.9+1.25*Math.cos(theta))/Math.min(1,aspect)
+   camera.position.set(Math.sin(theta)*r,1.55*Math.sin(theta-.74),Math.cos(theta)*r)
+   camera.lookAt(0,.34+.48*Math.cos(theta),0)
+   camera.setViewOffset(1000,1000,aspect>1.2?-154:0,0,1000,1000)
+   camera.aspect=aspect
+   camera.updateProjectionMatrix()
+   dust.rotation.y=t*.021
+   renderer.render(scene,camera)
  }
 }
