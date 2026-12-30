@@ -1,3 +1,4 @@
+import {vision} from './flight.js'
 import {makeTrail} from './trail.js'
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js'
 
@@ -24,7 +25,8 @@ export function start(state,stage){
  const sea=islandPass(), arrival=document.getElementById('arrival')
  const orbit=document.getElementById('orbit')
  const trail=document.getElementById('trail')
- let walk, mace
+ const storm=document.getElementById('storm'),rays=document.getElementById('rays')
+ let walk, mace, visionPass
  const frame=renderer.domElement
  const wings=[]
  for(let i=0;i<3;i++){
@@ -93,7 +95,9 @@ export function start(state,stage){
    if(p>1.17&&p<2.82) riverFrame?.(t)
    const inside=p>2.34&&p<3.74
    if(p>5.5&&!walk)walk=makeTrail(T)
-   const layer=p>=6.97&&p<7.99?trail:p>9.1&&state.orbit>0?orbit:p>=7.99&&p<8.85&&state.shot>.62?arrival:null
+   const layer=p>=6.97&&p<7.84?trail:
+     p>=7.84&&p<8.48?(state.shot>.62?arrival:storm):
+     p>9.1?(state.orbit>0?orbit:rays):null
    if(layer){
      if(frame.parentNode!==layer)layer.append(frame)
      if(frame.width!==Math.floor(layer.clientWidth*renderer.getPixelRatio())||
@@ -102,6 +106,10 @@ export function start(state,stage){
      }
      frame.hidden=false
      if(layer===trail)walk(renderer,t,trail,state.trail||0)
+     else if(layer===storm||layer===rays){
+       visionPass??=vision(T)
+       visionPass(renderer,t,layer,layer===rays?state.angle:state.shot||0,layer===rays)
+     }
      else if(layer===arrival)sea(renderer,t,layer,state.cloud)
      else{mace??=gadaPass(); mace(renderer,t,layer,state.angle)}
      return
@@ -680,7 +688,7 @@ function islandPass(){
 // shoulder so the cut back to the rear portrait never exposes a face.
 function gadaPass(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(43,1,.05,45)
- const gold=new T.MeshStandardMaterial({color:0xe19a44,metalness:.63,roughness:.31})
+ const gold=new T.MeshStandardMaterial({color:0xa66a2c,metalness:.63,roughness:.31})
  const old=new T.MeshStandardMaterial({color:0x935326,metalness:.48,roughness:.44})
  const bright=new T.MeshStandardMaterial({color:0xffca69,metalness:.55,roughness:.28})
  const stone=new T.MeshStandardMaterial({color:0x72100b,roughness:.19})
@@ -724,7 +732,7 @@ function gadaPass(){
    helix.push(new T.Vector3(.137*Math.cos(phi),1.54+i*.00437,.137*Math.sin(phi)))
  }
  part(new T.TubeGeometry(new T.CatmullRomCurve3(helix),550,.016,7,false),bright)
- scene.add(new T.HemisphereLight(0xffd6ad,0x552d1f,1.36))
+ scene.add(new T.HemisphereLight(0xffd6ad,0x241414,.62))
  for(const [x,y,z,p,c] of [[3,3,1,55,0xffcd83],[-2,2,-2,48,0xff893a],[-3,-1,2,20,0xffdaa3]]){
    const light=new T.PointLight(c,p)
    light.position.set(x,y,z)
@@ -738,9 +746,9 @@ function gadaPass(){
    const theta=angle*Math.PI*2
    const aspect=node.clientWidth/node.clientHeight
    camera.aspect=aspect
-   const r=(3.9+1.25*Math.cos(theta))/Math.min(1,aspect)
+   const r=(4.65-.98*Math.cos(theta))/Math.min(1,aspect)
    camera.position.set(Math.sin(theta)*r,1.55*Math.sin(theta-.74),Math.cos(theta)*r)
-   camera.lookAt(0,.34+.48*Math.cos(theta),0)
+   camera.lookAt(0,.12+.68*angle,0)
    camera.setViewOffset(1000,1000,aspect>1.2?-154:0,0,1000,1000)
    camera.aspect=aspect
    camera.updateProjectionMatrix()

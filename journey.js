@@ -31,7 +31,7 @@ if(!reduce){
       smooth=new Scroll({lenisOptions:{lerp:.085,smoothWheel:true}})
       stage.dataset.scroll='locomotive'
     }).catch(()=>{stage.dataset.scroll='native'})
-  import('./world.js?v=forest1').then(m=>m.start(state,stage)).catch(()=>{stage.dataset.renderer='svg'})
+  import('./world.js?v=wings2').then(m=>m.start(state,stage)).catch(()=>{stage.dataset.renderer='svg'})
 }
 
 // Draw a single illuminated detail in the lens, never a full portrait.
@@ -305,9 +305,9 @@ const holds=[0,0,0,0,0,0,reduce?0:1,reduce?0:.56,3.85,1.24,reduce?0:1.7]
 const stops=panels.map((_,i)=>i+(i?openingSpan:0)+holds.slice(0,i).reduce((sum,x)=>sum+x,0))
 const distance=stops[end]+holds[end]
 const cues={
- 8:[[.35,'Jatayu'],[.57,'The fall'],[.93,'Lanka']],
+ 8:[[.22,'The eye'],[.36,'Jatayu'],[.51,'The clash'],[.61,'The fall'],[.95,'Lanka']],
  9:[[1,'The pursuit']],
- 10:reduce?[]:[[.5,'The gada'],[1,'Hanuman']]
+ 10:reduce?[]:[[.6,'Hanuman'],[1,'The meeting']]
 }
 document.querySelector('main').style.height=(100+145*distance)+'svh'
 const ease=(x,a,b)=>{const q=clamp((x-a)/(b-a));return q*q*(3-2*q)}
@@ -379,16 +379,16 @@ function exile(u){
  el('valley').style.opacity=reduce?1:ease(u,0,.4)
 }
 function meeting(u){
- const orbit=reduce?0:ease(u,.15,.32)*(1-ease(u,.78,.97))
+ const orbit=reduce?0:1-ease(u,.32,.56)
  el('orbit').style.opacity=orbit
  state.orbit=orbit
- state.angle=clamp((u-.23)/.64)
- if(!reduce)el('guardian').style.transform='scale('+(1+.26*ease(u,0,.32)-.26*ease(u,.78,1))+')'
+ state.angle=clamp(u/.51)
+ if(!reduce)el('guardian').style.transform='scale('+(1.02+.67*(1-ease(u,.32,1)))+')'
 }
 function crossing(u){
  const cut=(a,b)=>reduce?Number(u>(a+b)/2):ease(u,a,b)
- const attack=cut(.205,.285), fall=cut(.435,.51), coast=cut(.628,.69)
- const push=cut(.045,.286), impact=cut(.27,.446), descent=cut(.47,.68)
+ const attack=cut(.421,.49), fall=cut(.53,.59), coast=cut(.628,.69)
+ const push=cut(.186,.334), impact=cut(.43,.55), descent=cut(.53,.68)
  el('gaze').style.opacity=1-ease(attack,.84,1)
  el('clash').style.opacity=attack*(1-ease(fall,.84,1))
  el('fallen').style.opacity=fall*(1-ease(coast,.84,1))
@@ -401,9 +401,9 @@ function crossing(u){
    el('fallen').style.transform=`scale(${1.17-.17*descent})`
    el('island').style.transform=`scale(${1.15-.15*state.cloud})`
  }
- narrate(verseSets[0],[1-attack,attack-fall,fall-coast,cut(.76,.88)])
+ narrate(verseSets[0],[1-cut(.24,.3),cut(.24,.3)-fall,fall-coast,cut(.76,.88)])
  const title=el('lanka').querySelector('h2')
- const name=u>.73?'Lanka':'The Abduction'
+ const name=u>.73?'Lanka':u>.255?'Jatayu':'The Abduction'
  if(title.textContent!==name)title.textContent=name
 }
 function forest(u){
@@ -446,7 +446,7 @@ function sync(){
    const alpha=fade(local+1)*(1-fade(local))
    visibility.push((i===6||i===8)?alpha*(1-ease(local,.29,.5)):(i===7||i===9)?alpha*ease(local,-.5,-.32):alpha)
    panel.classList.toggle("arrived",Math.abs(local)<.5)
-   panel.querySelector(".caption").style.opacity=clamp((.48-Math.abs(local))*6)
+   panel.querySelector('.caption').style.opacity=clamp((.48-Math.abs(local))*6)*(i===10&&!reduce?ease(progress(10),.38,.61):1)
    if(alpha&&!reduce&&i<6)panel.querySelector(".vista").style.transform=`scale(${1.055+.063*local})`
  }
  if(visibility[5])startLesson()
@@ -632,9 +632,10 @@ if(!reduce){
 
 // Start once all chapter controls have been bound.
 function openForest(){
- if(location.hash!=='#forest')return
+ const chapter=({'#forest':7,'#abduction':8,'#hanuman':10})[location.hash]
+ if(!chapter)return
  history.scrollRestoration='manual'
- const target=max()*(stops[7]+.015)/distance
+ const target=max()*(stops[chapter]+.015)/distance
  if(smooth?.scrollTo)smooth.scrollTo(target,{immediate:true})
  else window.scrollTo({top:target,behavior:'instant'})
 }

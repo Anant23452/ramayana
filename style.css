@@ -278,3 +278,20 @@ dialog button{font-size:clamp(20px,2.1vw,37px);margin:3px auto}
  #exile .caption{width:88%;bottom:10%}
  #exile:after{background:linear-gradient(transparent 50%,#050609da 82%)}
 }
+
+#storm,#rays{position:absolute;inset:0;pointer-events:none}
+#storm #effects,#rays #effects{width:100%!important;height:100%!important;margin:0!important}
+#meeting .vista{background:#100905}
+#meeting #guardian{transform-origin:72% 35%;filter:contrast(1.14) saturate(.81)}
+#meeting:after{background:linear-gradient(90deg,#090304b0,transparent 68%),linear-gradient(transparent 65%,#0b0506b8)}
+#meeting .caption{bottom:13%;top:auto}
+#meeting h2{font-size:clamp(52px,8.3vw,150px)}
+#lanka .caption{top:auto;bottom:10%;width:46%;text-shadow:0 3px 12px #000}
+#lanka h2{font-size:clamp(38px,5vw,84px)}
+#lanka:after{background:linear-gradient(22deg,#0b0405ef,transparent 55%)}
+@media(max-aspect-ratio:6/5){
+ #meeting .vista{height:90%;top:0;mask:linear-gradient(black 69%,transparent)}
+ #lanka .caption,#meeting .caption{width:89%}
+ #lanka .vista{height:77%;top:0;mask:linear-gradient(black 70%,transparent)}
+ #lanka:after{background:linear-gradient(transparent 50%,#040205cf 80%)}
+}
