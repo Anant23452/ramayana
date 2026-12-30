@@ -79,7 +79,12 @@ html,body{background:#01040a}
 #universe{position:absolute;inset:0;overflow:hidden}
 #universe canvas{inset:0 auto auto 0;will-change:transform}
 #universe .wake{position:absolute;border-radius:50%;border:1px solid #aecbd143;background:radial-gradient(ellipse at 25% 20%,#ffe1a9aa,transparent 26%);box-shadow:inset 1px 1px 2px #8ccdf6a8,inset -1px -1px 2px #ffd99377}
-.opening button:not(#reveal){display:none}
+.opening button:not(#reveal):not(#sound){display:none}
+#stage.opening #sound{display:block;width:auto;height:auto;padding:20px;color:#edcc91;letter-spacing:.2em;text-transform:uppercase;font:11px Georgia;z-index:4}
+#stage.opening #sound::before{content:"Sound off";letter-spacing:.2em}
+#stage.opening #sound[aria-pressed=true]::before{content:"Sound on"}
+#stage.opening #sound::after{display:none}
+#stage #sound[data-failed]::before{content:"Retry sound"!important}
 #stage.opening #reveal{inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
 @media(max-aspect-ratio:6/5){
  #intro .wordmark{inset:0;width:100%}

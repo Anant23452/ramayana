@@ -489,28 +489,23 @@ menu.onclose=()=>smooth?.start()
 el('close').onclick=()=>menu.close()
 menu.onclick=e=>{if(e.target===menu)menu.close()}
 menu.querySelectorAll('[data-go]').forEach(btn=>btn.onclick=()=>{menu.close();smooth?.start();go(+btn.dataset.go)})
-let audio
-el('sound').onclick=async()=>{
- if(!audio){
-   audio=new AudioContext()
-   const buf=audio.createBuffer(1,audio.sampleRate*6,audio.sampleRate)
-   const samples=buf.getChannelData(0)
-   for(let i=0;i<samples.length;i++)samples[i]=(Math.random()-.5)*.23
-   const breeze=audio.createBufferSource(),filter=audio.createBiquadFilter()
-   breeze.buffer=buf
-   breeze.loop=true
-   filter.type='lowpass'
-   filter.frequency.value=490
-   breeze.connect(filter).connect(audio.destination)
-   breeze.start()
-   const wave=audio.createOscillator(),gain=audio.createGain()
-   wave.frequency.value=.14
-   gain.gain.value=240
-   wave.connect(gain).connect(filter.frequency)
-   wave.start()
- }else if(audio.state==='running')await audio.suspend()
- else await audio.resume()
- el('sound').setAttribute('aria-pressed',audio.state==='running')
+// One soundtrack follows the listener across every chapter.
+const score=el('score'),sound=el('sound')
+score.volume=.65
+function reflectAudio(){
+ sound.setAttribute('aria-pressed',String(!score.paused&&!score.error))
+}
+for(const event of ['playing','pause','error'])score.addEventListener(event,reflectAudio)
+sound.onclick=async()=>{
+ if(!score.paused){score.pause();return}
+ if(score.error)score.load()
+ try{
+   await score.play()
+   sound.removeAttribute('data-failed')
+ }catch(err){
+   if(err.name!=='AbortError')sound.setAttribute('data-failed','')
+   reflectAudio()
+ }
 }
 
 // The figure is registered in portrait pixels. Shoulder, wrist and nock
