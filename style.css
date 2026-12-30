@@ -2,15 +2,15 @@
 html,body{margin:0;background:#020100;color:#ffefcb;scrollbar-width:none}
 body::-webkit-scrollbar{display:none}
 main{height:390svh}
-#stage{position:fixed;inset:0;margin:auto;width:min(100vw,195dvh);height:min(100dvh,65vw);overflow:hidden;isolation:isolate;animation:light 1s both}
+#stage{position:fixed;inset:0;margin:auto;width:min(100vw,195dvh);height:min(100dvh,65vw);overflow:hidden;isolation:isolate;animation:light .9s both}
 section,section img,svg,canvas,#curtain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 section{transform-origin:50% 60%;overflow:hidden}
-#folio,#city,#eyes{opacity:0}
+#folio,#city, #vision{opacity:0}
 #river{stroke:#fff5bc;fill:none;stroke-width:2;stroke-dasharray:1;filter:drop-shadow(0 0 5px #fb901c)}
 button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;min-height:42px;touch-action:manipulation}
 button:focus-visible{outline:1px solid #ffc663;outline-offset:-3px}
 #stage button{position:absolute}
-#reveal{inset:10% 0 17%;width:100%}
+#reveal{inset:0;width:100%}
 #home{top:0;left:0;width:9%;height:13%}
 #chapters{top:0;right:0;width:19%;height:11%}
 #sound{bottom:0;left:0;width:15%;height:10%}
@@ -61,31 +61,31 @@ section img{mask:linear-gradient(transparent 5%,black 14% 84%,transparent 93%)}
  #city img,#ghats{mask:linear-gradient(transparent 8%,black 25% 78%,transparent 91%)}
 }
 
-/* The poster already carries the title. Keep its subjects stationary. */
-#intro{background:#030305}
-#intro .poster{object-fit:cover;object-position:center;mask:none}
-#intro .veil{position:absolute;inset:0;background:linear-gradient(#0009,transparent 21% 76%,#000b),#03061240;transition:opacity .85s ease}
-.show #intro .veil{opacity:.25}
+
+@keyframes light{from{opacity:0}to{opacity:1}}
 #home svg{display:none}
-#stage.opening:not(.offline) button:not(#reveal){
- color:#ffebc5;font:clamp(10px,1vw,16px) Georgia,serif;letter-spacing:.29em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 6px #000
+#intro{background:black;isolation:isolate}
+#universe{position:absolute;inset:0;mask:linear-gradient(#0004, #0005 40%,black 53% 74%,transparent 97%)}
+#universe img:first-child{mask:radial-gradient(ellipse 16% 16% at 50% 71%,transparent 71%,black 99%)}
+#universe img{mask:none;width:100%;height:100%}
+#universe #vision{
+ top:4%;
+ mask:radial-gradient(circle var(--radius,0px) at var(--px,50%) calc(var(--py,50%) - 4%),black 0%,#000f 32%,#0008 65%,transparent 100%),radial-gradient(ellipse 14% 12% at 50% 69%,transparent 75%,black);
+ mask-composite:intersect;
+ transition:opacity .37s ease
 }
-#stage.opening:not(.offline) #home svg{display:block;width:57%;height:76%;margin:auto;color:#ebba62}
-#stage.opening:not(.offline) #home::before{content:none}
-#stage.opening:not(.offline) #chapters::before{content:"Chapters"}
-#stage.opening:not(.offline) #chapters::after{content:"";display:inline-block;width:2.3em;height:.55em;border-block:1px solid #efbb5a;margin-left:1.4em}
-#stage.opening:not(.offline) #sound::before{content:"Sound off"}
-#stage.opening:not(.offline) #sound[aria-pressed=true]::before{content:"Sound on"}
-#stage.opening:not(.offline) #sound::after{display:none}
-#stage.opening:not(.offline) #next::before{content:"Scroll to begin"}
-#stage.opening:not(.offline) #next::after{content:"◇";display:block;color:#f5bc66;font-size:1.3em;margin-top:.55em}
+.show #vision{opacity:1}
+#intro .original{mix-blend-mode:screen}
+#glow{position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(ellipse 4.2% 8% at 50% 63%,#ffb53688,transparent);animation:flicker 1.3s infinite alternate}
+@keyframes flicker{0%,76%{opacity:.27}34%,100%{opacity:.96}58%{opacity:.61}}
 @media(max-aspect-ratio:6/5){
- #intro .poster{height:100%;object-fit:cover;width:100%;aspect-ratio:auto}
- #stage.opening:not(.offline) #home{width:72px;padding:0}
- #stage.opening:not(.offline) #next::after{display:none}
+ #universe{inset:auto 0 18%;height:min(72vw,55dvh);mask:linear-gradient(transparent,black 34% 78%,transparent)}
+ #universe img{margin:0}
+ #intro .original{top:10%;height:56.3vw;margin:0;mask:linear-gradient(transparent 9%,black 15% 50%,transparent 55%)}
+ #intro:after{content:"";position:absolute;left:0;bottom:6%;width:100%;height:min(107vw,75dvh);background:url(art/opening.png) center/100% 100%;mask:linear-gradient(transparent 53%,black 57% 84%,transparent 89%),linear-gradient(90deg,transparent 27%,black 40% 60%,transparent 73%);mask-composite:intersect;mix-blend-mode:screen}
+ #glow{display:none}
+ #stage #home::before{content:none}
+ #stage #home{width:67px;padding:0}
+ #home svg{display:block;width:63%;height:85%;margin:auto}
 }
-@media(max-aspect-ratio:4/5){
- #intro .poster{height:115vw;mask:linear-gradient(transparent,black 15% 85%,transparent)}
- #intro{background:radial-gradient(ellipse at 30% 40%,#12253b,transparent 60%),radial-gradient(ellipse at 70% 60%,#331316,transparent 63%),#040306}
- #intro .veil{background:#04040e3b}
-}
+

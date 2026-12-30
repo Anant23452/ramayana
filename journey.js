@@ -16,13 +16,38 @@ function reveal(on){
   stage.classList.toggle('show',on)
   el('reveal').setAttribute('aria-pressed',on)
 }
-el('reveal').onpointermove=e=>{if(e.pointerType==='mouse')reveal(true)}
-el('reveal').onpointerleave=ev=>{if(ev.pointerType==='mouse')reveal(false)}
-el('reveal').onclick=ev=>reveal(ev.pointerType==='mouse'||!state.hover)
-window.addEventListener('pointermove',e=>{
-  state.x=e.clientX/innerWidth-.5
-  state.y=e.clientY/innerHeight-.5
-})
+const target=el('reveal'), universe=el('universe')
+let selection=0
+function explore(x,y){
+ const bounds=universe.getBoundingClientRect()
+ const frame=stage.getBoundingClientRect()
+ state.x=(x-frame.left)/frame.width-.5
+ state.y=(y-frame.top)/frame.height-.5
+ const radius=Math.min(bounds.width*.155,bounds.height*.27)
+ universe.style.setProperty('--px',(x-bounds.left)+'px')
+ universe.style.setProperty('--py',(y-bounds.top)+'px')
+ universe.style.setProperty('--radius',radius+'px')
+ reveal(true)
+}
+target.onpointermove=e=>{
+ if(e.pointerType!=='touch'||e.buttons)explore(e.clientX,e.clientY)
+}
+target.onpointerdown=e=>explore(e.clientX,e.clientY)
+target.onpointerleave=e=>{if(e.pointerType!=='touch')reveal(false)}
+target.onpointercancel=target.onblur=()=>reveal(false)
+function visit(i){
+ const b=universe.getBoundingClientRect()
+ selection=(i+3)%3
+ explore(b.left+b.width*[.22,.5,.8][selection],b.top+b.height*.54)
+}
+target.onclick=e=>{if(e.detail===0)visit(state.hover?selection+1:selection)}
+target.onkeydown=e=>{
+ if(e.key==='Escape')reveal(false)
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+   e.preventDefault()
+   visit(selection+(e.key==='ArrowRight'?1:-1))
+ }
+}
 const max=()=>document.documentElement.scrollHeight-innerHeight
 const clamp=v=>Math.max(0,Math.min(1,v))
 function fade(x){
@@ -59,13 +84,6 @@ function go(i){
  if(smooth?.scrollTo) smooth.scrollTo(target,{duration:1.65})
  else window.scrollTo({top:target,behavior:reduce?'instant':'smooth'})
 }
-const poster=document.querySelector('.poster')
-function fallback(){
-  stage.classList.add('offline')
-  poster.src='./art/opening.png'
-}
-if(poster.complete&&!poster.naturalWidth) fallback()
-else poster.addEventListener('error',fallback,{once:true})
 el('home').onclick=()=>go(0)
 el('next').onclick=()=>go((Math.round(state.progress)+1)%3)
 el('chapters').onclick=()=>{smooth?.stop();menu.showModal()}

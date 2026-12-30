@@ -6,14 +6,18 @@
 <meta name="theme-color" content="#030201">
 <title>Ramayana — The Eternal Journey</title>
 <link rel="stylesheet" href="./style.css">
-<link rel="preload" href="https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/medium/namit-malhotra-s-ramayana-et00493076-1792999955.jpg" referrerpolicy="no-referrer" as="image">
+<link rel="preload" href="art/opening.png" as="image">
 </head>
 <body>
 <main>
 <div id="stage">
 <section aria-label="Ramayana — The Eternal Journey" id="intro">
-<img class="poster" src="https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/medium/namit-malhotra-s-ramayana-et00493076-1792999955.jpg" referrerpolicy="no-referrer" fetchpriority="high" alt="Ramayana — Rama and Ravana face each other against a cosmic sky.">
-<div class="veil"></div>
+<div id="universe">
+ <img src="art/duality.png" alt="Rama and Ravana face one another across a dark celestial horizon.">
+ <img id="vision" src="art/realms.png" alt="Ayodhya, an eclipse over Rama Setu and the towers of Lanka.">
+</div>
+<img class="original" src="art/opening.png" alt="Ramayana — The Eternal Journey. A bronze diya illuminates the title.">
+<div id="glow"></div>
 </section>
 <section id="folio" aria-label="Prologue — The first verse">
 <img src="art/folio.png" alt="A turning manuscript leaf reveals Ayodhya on the banks of a painted river.">
@@ -27,7 +31,7 @@
 </svg>
 </section>
 <canvas id="effects" aria-hidden="true"></canvas>
-<button id="reveal" aria-label="Reveal the artwork"></button>
+<button id="reveal" aria-label="Explore Rama, the eclipse and Ravana. Use arrow keys to move the reveal."></button>
 <button id="home" aria-label="Return to the opening"><svg viewBox="0 0 90 80" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M31 3Q28 10 43 14Q80 24 58 40Q80 56 43 66Q28 70 31 77M31 3V77M6 40H85L77 37M85 40L77 43M4 37L14 40L4 43"/></svg></button>
 <button id="chapters" aria-label="Chapters" aria-haspopup="dialog"></button>
 <button id="sound" aria-label="Sound" aria-pressed="false"></button>
