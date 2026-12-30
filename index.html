@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#030201">
+<title>Ramayana — The Eternal Journey</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="preload" href="./art/opening.png" as="image">
+</head>
+<body>
+<main>
+<div id="stage">
+<section aria-label="Ramayana — The Eternal Journey" id="intro">
+<img src="art/opening.png" alt="A single bronze lamp lights the golden Ramayana title.">
+<img id="eyes" src="art/eyes.png" alt="Rama’s eyes in the light of the flame.">
+<svg viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true">
+<path class="ink" pathLength="1" d="M51 420 C42 337 209 404 273 431 M269 362 Q440 521 639 453 Q713 434 828 441 M844 441 Q980 436 1070 465 Q1287 518 1402 358 M1421 428 Q1615 337 1622 420"/>
+<path id="fire" fill="#fffac5" d="M835 630 Q814 611 836 539 Q856 611 835 630"><animate attributeName="d" dur="1.3s" repeatCount="indefinite" values="M835 630 Q814 611 836 539 Q856 611 835 630;M835 630 Q821 598 829 546 Q857 613 835 630;M835 630 Q815 609 841 536 Q852 601 835 630;M835 630 Q814 611 836 539 Q856 611 835 630"/></path>
+</svg>
+<div id="curtain"></div>
+</section>
+<section id="folio" aria-label="Prologue — The first verse">
+<img src="art/folio.png" alt="A turning manuscript leaf reveals Ayodhya on the banks of a painted river.">
+<svg viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true"><path id="river" pathLength="1" d="M0 666 Q93 585 226 606 T450 574 C490 541 730 555 723 527 S580 474 680 460 S587 442 618 427"/></svg>
+</section>
+<section id="city" aria-label="Chapter 01 — Ayodhya">
+<img src="art/ayodhya.png" alt="Ayodhya at dawn. A boatman crosses the Sarayu beneath sandstone temples.">
+<svg viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true">
+<g fill="#241d19"><path id="bird" d="M0 0 Q7 -9 13 0 Q20 -10 27 -3 Q19 -7 13 3 Q5 -5 0 0"><animateTransform attributeName="transform" type="scale" values="1 1;1 -.55;1 1" dur="1s" repeatCount="indefinite"/></path>
+<use href="#bird" x="-42" y="-16"/><use href="#bird" x="50" y="24"/><animateMotion path="M-100 370 Q700 135 1800 240" dur="32s" repeatCount="indefinite"/></g>
+</svg>
+</section>
+<canvas id="effects" aria-hidden="true"></canvas>
+<button id="reveal" aria-label="Reveal Rama’s eyes"></button>
+<button id="home" aria-label="Return to the opening"></button>
+<button id="chapters" aria-label="Chapters" aria-haspopup="dialog"></button>
+<button id="sound" aria-label="Sound" aria-pressed="false"></button>
+<button id="next" aria-label="Scroll to begin"></button>
+</div>
+</main>
+<dialog aria-label="Chapters"><button id="close" aria-label="Close">×</button>
+<p>CHAPTERS</p><button data-go="0">The Eternal Journey</button><button data-go="1">The first verse.</button><button data-go="2">Ayodhya</button></dialog>
+<script type="module" src="journey.js"></script>
+</body></html>

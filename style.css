@@ -1,0 +1,67 @@
+*{box-sizing:border-box}
+html,body{margin:0;background:#020100;color:#ffefcb;scrollbar-width:none}
+body::-webkit-scrollbar{display:none}
+main{height:390svh}
+#stage{position:fixed;inset:0;margin:auto;width:min(100vw,195dvh);height:min(100dvh,65vw);overflow:hidden;isolation:isolate;animation:light 1s both}
+section,section img,svg,canvas,#curtain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+section{transform-origin:50% 60%;overflow:hidden}
+#folio,#city,#eyes{opacity:0}
+#eyes{transition:opacity 1.1s}
+.show #eyes{opacity:1}
+#curtain{background:#010000;mask:linear-gradient(black 44%,transparent 55%);animation:rise 1.7s .5s both}
+@keyframes rise{from{opacity:1}to{opacity:0}}
+@keyframes light{from{opacity:0}to{opacity:1}}
+#fire{opacity:.53;filter:drop-shadow(0 0 12px #ff9e1c);animation:pulse .37s infinite alternate}
+@keyframes pulse{to{opacity:.15}}
+.ink,#river{stroke:#fff5bc;fill:none;stroke-width:2;stroke-dasharray:1;filter:drop-shadow(0 0 5px #fb901c)}
+.ink{animation:write 2.4s .65s both}
+@keyframes write{0%{stroke-dashoffset:1;opacity:0}40%{opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;min-height:42px;touch-action:manipulation}
+button:focus-visible{outline:1px solid #ffc663;outline-offset:-3px}
+#stage button{position:absolute}
+#reveal{inset:10% 0 17%;width:100%}
+#home{top:0;left:0;width:9%;height:13%}
+#chapters{top:0;right:0;width:19%;height:11%}
+#sound{bottom:0;left:0;width:15%;height:10%}
+#sound[aria-pressed=true]::after{content:'S O U N D   O N';white-space:pre;display:grid;place-items:center;position:absolute;inset:14% 0 9% 28%;font: .84vw Georgia;color:#ffdd96;background:radial-gradient(ellipse,#100b05 58%,transparent 78%)}
+#next{bottom:0;left:40%;width:20%;height:13%}
+dialog{background:#0c0804f5;color:#fff0cf;border:1px solid #c8954859;padding:50px 7vw;text-align:center}
+dialog::backdrop{background:#030100b8;backdrop-filter:blur(12px)}
+dialog p{font-size:12px;letter-spacing:.4em;color:#dfaa55}
+dialog button{display:block;font-size:clamp(24px,4vw,58px);margin:18px auto}
+dialog button:hover{color:#f7bc59}
+#close{position:absolute;right:10px;top:0;margin:0;font-size:28px}
+@media(max-aspect-ratio: 6/5){
+#stage{height:100dvh;width:100vw}
+section img,section svg{height:auto;aspect-ratio:1672/941;margin:auto}
+section{background:radial-gradient(ellipse,#3a210d,black 73%)}
+#intro{background:black}
+section img{mask:linear-gradient(transparent 0%,black 12% 87%,transparent 95%)}
+#stage button:not(#reveal){position:fixed;font:10px Georgia;letter-spacing:.19em;color:#fce4aa;width:auto;height:50px;padding:16px}
+#stage button::before{content:attr(aria-label);text-transform:uppercase}
+#stage #reveal::before{content:none}
+#stage #home::before{content:'⟵';font-size:24px}
+#stage #next{left:auto;right:0}
+#stage #sound::before{content:'Sound off'}
+#stage #sound[aria-pressed=true]::before{content:'Sound on'}
+#sound::after{display:none!important}
+#curtain{display:none}
+section img{mask:linear-gradient(transparent 5%,black 14% 84%,transparent 93%)}
+#intro img,#intro svg{margin:0;top:calc(39% - 20vw);height:56.3vw}
+#intro img{mask:linear-gradient(transparent 8%,black 12% 51%,transparent 55%)}
+#intro:after{content:"";position:absolute;inset:0;background:url(art/opening.png) center bottom / 190vw auto no-repeat;height:107vw;top:calc(39% - 44vw);mask:linear-gradient(transparent 53%,black 58% 84%,transparent 89%)}
+#intro svg{z-index:1}
+#fire{display:none}
+#folio,#city{background:#030201}
+#folio img,#city img{width:204%;left:-96%;max-width:none;height:auto;top:20%;mask:linear-gradient(transparent 8%,black 28% 75%,transparent 91%)}
+#folio:before,#city:before{content:"";position:absolute;left:0;top:9%;width:100%;height:106vw;background:var(--art) left center / 225% auto no-repeat;mask:linear-gradient(transparent 10%,black 30% 55%,transparent 74%),linear-gradient(90deg,black 56%,transparent 78%);mask-composite:intersect}
+#folio{--art:url(art/folio.png)}
+#city{--art:url(art/ayodhya.png)}
+#city:before{mask:linear-gradient(transparent 10%,black 30% 55%,transparent 74%),linear-gradient(90deg,black 77%,transparent 100%);mask-composite:intersect}
+#folio svg,#city svg{width:204%;left:-96%;top:20%}
+}
+@media(max-aspect-ratio:6/5) and (min-aspect-ratio: 3/4){
+#folio:before,#city:before{display:none}
+#folio img,#city img,#folio svg,#city svg{width:100%;left:0;top:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#curtain,svg,canvas{display:none}}
