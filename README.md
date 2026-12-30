@@ -12,4 +12,4 @@ Hover over the title or tap it to reveal Rama's eyes. Scroll, use the bottom mar
 - `index.html` includes SVG paths for the flame, gold accents, river and birds.
 - `style.css` controls framing and reduced motion.
 
-The base artwork, including the buildings and boat, is still. A network connection is needed for Locomotive Scroll and Three.js. If unavailable, native scrolling and the local artwork remain accessible. Reduced motion skips the external scripts and SVG animations.
+Ayodhya uses a clean riverfront backdrop with a separate WebGL scene for the boat and rower, rippling surface, pennants, birds, and people on the steps. The boat position drives the wake and the oar drives expanding ripples. A network connection is needed for Locomotive Scroll and Three.js. If unavailable, native scrolling and the original local artwork remain accessible. Reduced motion skips the external scripts and SVG animations.

@@ -65,3 +65,11 @@ section img{mask:linear-gradient(transparent 5%,black 14% 84%,transparent 93%)}
 #folio img,#city img,#folio svg,#city svg{width:100%;left:0;top:0}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#curtain,svg,canvas{display:none}}
+#city.live svg{display:none}
+#city.live{--art:url(art/river.png)}
+@media(max-aspect-ratio:6/5){#ghats{mask:linear-gradient(transparent 8%,black 28% 75%,transparent 91%)}}
+@media(max-aspect-ratio: 3/4){
+ #city:before{top:6%;height:min(77vw,40dvh);background-size:min(208vw,115dvh) auto;mask:linear-gradient(transparent,black 18% 69%,transparent 99%),linear-gradient(90deg,black 68%,transparent 85%);mask-composite:intersect}
+ #city img,#city svg{top:34%;width:min(204vw,136dvh);left:auto;right:0}
+ #city img,#ghats{mask:linear-gradient(transparent 8%,black 25% 78%,transparent 91%)}
+}
