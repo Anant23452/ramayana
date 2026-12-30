@@ -222,25 +222,25 @@ dialog button{font-size:clamp(20px,2.1vw,37px);margin:3px auto}
 #mithila .caption{top:auto;bottom:11%;width:52%}
 #mithila h2{font-size:clamp(37px,4.5vw,85px)}
 #mithila p{margin:.4em 0}
-#arrival,#wind{position:absolute;inset:0;overflow:hidden}
-#arrival,#clash,#fallen,#vow{opacity:0}
+#arrival{position:absolute;inset:0;overflow:hidden}
+#arrival,#clash,#fallen{opacity:0}
 #gaze{transform-origin:70% 36%;object-position:70% 36%}
 #clash{transform-origin:57% 52%;object-position:60% center}
 #fallen{transform-origin:85% 74%;object-position:94% center}
 #island{transform-origin:46% 32%;object-position:46% center}
-#leaves{object-position:65% center;transform-origin:65% 54%}
-#vow{object-position:93% center;transform-origin:80% 35%}
-#wind{width:140%;height:100%}
-#wind i{position:absolute;width:clamp(4px,.85vw,15px);aspect-ratio:1.9;background:linear-gradient(135deg,#ffc261,#79340b);border-radius:99% 0;animation:drift 6s linear infinite;opacity:.57}
+
+
+
+
 @keyframes drift{from{transform:translate(20vw,-25vh) rotate(0)}to{transform:translate(-23vw,45vh) rotate(500deg) rotateX(340deg)}}
 .verses{display:grid}
 .epic.arrived .verses p,.verses p{grid-area:1/1;animation:none;margin:.5em 0}
 #lanka .vista:after{pointer-events:none}
-#lanka .vista,#search .vista{overflow:hidden}
+#lanka .vista{overflow:hidden}
 #lanka .vista{background:#070504}
 @media(max-aspect-ratio:6/5){
- #lanka .vista,#search .vista{top:6%;height:76%;mask:linear-gradient(transparent,black 9% 68%,transparent)}
- #lanka .vista img,#search .vista img,#lanka .vista #arrival{height:100%;mask:none;margin:0}
+ #lanka .vista{top:6%;height:76%;mask:linear-gradient(transparent,black 9% 68%,transparent)}
+ #lanka .vista img,#lanka .vista #arrival{height:100%;mask:none;margin:0}
  #fallen{object-position:95% 85%}
 }
 #lanka .caption{text-shadow:0 2px 8px #120704,0 1px 3px black}
@@ -295,3 +295,6 @@ dialog button{font-size:clamp(20px,2.1vw,37px);margin:3px auto}
  #lanka .vista{height:77%;top:0;mask:linear-gradient(black 70%,transparent)}
  #lanka:after{background:linear-gradient(transparent 50%,#040205cf 80%)}
 }
+
+html.preparing{overflow:hidden}
+#prelude{display:block!important}

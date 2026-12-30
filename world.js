@@ -47,7 +47,7 @@ export function start(state,stage){
    wings.push({butterfly,pair})
  }
  let riverFrame
- buildAyodhya().then(frame=>{riverFrame=frame}).catch(console.warn)
+ const riverReady=buildAyodhya().then(frame=>{riverFrame=frame}).catch(console.warn)
  // Model a page as a flexible sheet turning around its binding.
  const sheet=new T.Mesh(new T.PlaneGeometry(2.45,1.31,96,16),new T.ShaderMaterial({
    side:T.DoubleSide,transparent:true,depthWrite:false,
@@ -97,7 +97,7 @@ export function start(state,stage){
    if(p>5.5&&!walk)walk=makeTrail(T)
    const layer=p>=6.97&&p<7.84?trail:
      p>=7.84&&p<8.48?(state.shot>.62?arrival:storm):
-     p>9.1?(state.orbit>0?orbit:rays):null
+     p>=8.48?(state.orbit>0?orbit:rays):null
    if(layer){
      if(frame.parentNode!==layer)layer.append(frame)
      if(frame.width!==Math.floor(layer.clientWidth*renderer.getPixelRatio())||
@@ -125,6 +125,7 @@ export function start(state,stage){
    if(inside)passage(renderer,t,state.crossing)
    else if(!frame.hidden)renderer.render(world,camera)
  })
+ return riverReady
 }
 // Camera units match the 1672 x 941 artboard. The canvas follows the image
 // through the chapter transition, including its portrait crop.

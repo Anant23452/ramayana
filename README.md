@@ -6,7 +6,7 @@ Pause at the wedding to watch the fire and drifting embers. In exile, pause to t
 
 Run `npm start` with Node.js 18 or later, then open http://127.0.0.1:5173/. No install or build step is required. A static host can also serve the front end directly.
 
-Move the pointer or touch the midnight blue opening. The water lens shows Rama’s eye on the left, a blooming lotus in the middle, and Sita’s eye or smile on the right. Use arrow keys with focus on the opening to explore, or Escape to hide the lens. Scroll, use the bottom marker, or open Chapters to travel between the opening, the illustrated folio, Ayodhya, the royal palace, Rama’s birth, the brothers’ archery lesson, the wedding, exile, Sita’s abduction and the brothers’ return to Panchavati and the meeting with Hanuman. The bow returns to the beginning. Sound toggles synthesized wind ambience.
+Move the pointer or touch the midnight blue opening. The water lens shows Rama’s eye on the left, a blooming lotus in the middle, and Sita’s eye or smile on the right. Use arrow keys with focus on the opening to explore, or Escape to hide the lens. Scroll, use the bottom marker, or open Chapters to travel between the opening, the illustrated folio, Ayodhya, the royal palace, Rama’s birth, the brothers’ archery lesson, the wedding, exile, Sita’s abduction and the meeting with Hanuman. The bow returns to the beginning. Sound toggles synthesized wind ambience.
 
 ## Structure
 

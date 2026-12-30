@@ -1,7 +1,9 @@
+import {begin} from './prelude.js'
+const boot=[]
 const el=id=>document.getElementById(id)
-const stage=el('stage'), panels=['intro','folio','city','palace','birth','ashram','mithila','exile','lanka','search','meeting'].map(el)
+const stage=el('stage'), panels=['intro','folio','city','palace','birth','ashram','mithila','exile','lanka','meeting'].map(el)
 const end=panels.length-1
-const labels=['Scroll to begin','Enter Ayodhya','The Royal Palace','The Birth of Rama','The First Arrow','Mithila','Into the Forest','The Abduction','Rama’s Vow','The chamber','Return to opening']
+const labels=['Scroll to begin','Enter Ayodhya','The Royal Palace','The Birth of Rama','The First Arrow','Mithila','Into the Forest','The Abduction','Hanuman','Return to opening']
 const duelAnimations=[]
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const state={progress:0,x:0,y:0,hover:false}
@@ -26,12 +28,12 @@ if(!reduce){
     track.pause()
     duelAnimations.push(track)
   }
-  import('https://cdn.jsdelivr.net/npm/locomotive-scroll@5.0.0/+esm')
+  boot.push(import('https://cdn.jsdelivr.net/npm/locomotive-scroll@5.0.0/+esm')
     .then(({default:Scroll})=>{
       smooth=new Scroll({lenisOptions:{lerp:.085,smoothWheel:true}})
       stage.dataset.scroll='locomotive'
-    }).catch(()=>{stage.dataset.scroll='native'})
-  import('./world.js?v=wings2').then(m=>m.start(state,stage)).catch(()=>{stage.dataset.renderer='svg'})
+    }).catch(()=>{stage.dataset.scroll='native'}))
+  boot.push(import('./world.js?v=dawn3').then(m=>m.start(state,stage)).catch(()=>{stage.dataset.renderer='svg'}))
 }
 
 // Draw a single illuminated detail in the lens, never a full portrait.
@@ -210,10 +212,10 @@ const brush=ink.getContext('2d')
 ink.style.clipPath='circle(36% at center)'
 universe.append(ink)
 let lens,selection=0,raf=0
-if(!reduce)import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then(T=>{
+if(!reduce)boot.push(import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then(T=>{
  lens=waterLens(T,ink)
  ink.replaceWith(lens.canvas)
-}).catch(()=>{}) // Circular canvas fallback when WebGL is unavailable.
+}).catch(()=>{})) // Circular canvas fallback when WebGL is unavailable.
 let px=0,py=0,x=0,y=0,k=0,zone=0,last=0
 let wakeTime=0
 function wake(cx,cy,speed){
@@ -301,13 +303,12 @@ function fade(x){
 // Extra scroll ranges hold the chapter while the camera changes shots.
 // Chapter links and native scroll both use this same distance map.
 const openingSpan=reduce?0:.74
-const holds=[0,0,0,0,0,0,reduce?0:1,reduce?0:.56,3.85,1.24,reduce?0:1.7]
+const holds=[0,0,0,0,0,0,reduce?0:1,reduce?0:.56,3.85,reduce?0:1.7]
 const stops=panels.map((_,i)=>i+(i?openingSpan:0)+holds.slice(0,i).reduce((sum,x)=>sum+x,0))
 const distance=stops[end]+holds[end]
 const cues={
  8:[[.22,'The eye'],[.36,'Jatayu'],[.51,'The clash'],[.61,'The fall'],[.95,'Lanka']],
- 9:[[1,'The pursuit']],
- 10:reduce?[]:[[.6,'Hanuman'],[1,'The meeting']]
+ 9:reduce?[]:[[.6,'Hanuman'],[1,'The meeting']]
 }
 document.querySelector('main').style.height=(100+145*distance)+'svh'
 const ease=(x,a,b)=>{const q=clamp((x-a)/(b-a));return q*q*(3-2*q)}
@@ -406,19 +407,6 @@ function crossing(u){
  const name=u>.73?'Lanka':u>.255?'Jatayu':'The Abduction'
  if(title.textContent!==name)title.textContent=name
 }
-function forest(u){
- const reveal=reduce?Number(u>.51):ease(u,.37,.67)
- el('leaves').style.opacity=1-ease(reveal,.84,1)
- el('vow').style.opacity=reveal
- el('wind').style.opacity=reveal
- if(!reduce){
-   const enter=ease(u,.07,.68)
-   el('leaves').style.transform=`scale(${1+enter*1.45}) rotate(${enter*3}deg)`
-   el('vow').style.transform=`scale(${1+.23*ease(u,.46,1)})`
-   el('wind').style.transform='translateX('+(-22*u)+'%)'
- }
- narrate(verseSets[1],[1-reveal,reveal])
-}
 function scrollDuel(raw){
  const amount=clamp(raw/openingSpan)
  if(raw>0)reveal(false)
@@ -435,9 +423,8 @@ function sync(){
  if(p>5.1&&p<6.9)marriage(progress(6))
  if(p>6.1&&p<7.9)exile(progress(7))
  if(p>7.1&&p<8.9)crossing(progress(8))
- if(p>8.1&&p<9.9)forest(progress(9))
- if(p>9.1)meeting(progress(10))
- state.turn=clamp((p-(p<8?6.5:8.5))/.47)
+ if(p>8.1)meeting(progress(9))
+ state.turn=clamp((p-6.5)/.47)
  const a=fade(p),b=fade(p-1),index=Math.round(p)
  const c=fade((p-2-.23)*1.44),d=fade((p-3-.18)*1.56)
  const visibility=[1-a,a*(1-b),b*(1-c),c*(1-d),d*(1-fade(p-4))]
@@ -446,7 +433,7 @@ function sync(){
    const alpha=fade(local+1)*(1-fade(local))
    visibility.push((i===6||i===8)?alpha*(1-ease(local,.29,.5)):(i===7||i===9)?alpha*ease(local,-.5,-.32):alpha)
    panel.classList.toggle("arrived",Math.abs(local)<.5)
-   panel.querySelector('.caption').style.opacity=clamp((.48-Math.abs(local))*6)*(i===10&&!reduce?ease(progress(10),.38,.61):1)
+   panel.querySelector('.caption').style.opacity=clamp((.48-Math.abs(local))*6)*(i===9&&!reduce?ease(progress(9),.38,.61):1)
    if(alpha&&!reduce&&i<6)panel.querySelector(".vista").style.transform=`scale(${1.055+.063*local})`
  }
  if(visibility[5])startLesson()
@@ -618,11 +605,7 @@ function drawLesson(t){
  c.restore()
 }
 if(!reduce){
- for(let i=0;i<26;i++){
-   const leaf=document.createElement('i')
-   leaf.style.cssText='left:'+(i*37%99)+'%;top:'+(i*67%97)+'%;animation-delay:-'+i*1.3+'s;animation-duration:'+(4+i%5)+'s'
-   el('wind').append(leaf)
- }
+
  for(let i=0;i<16;i++){
    const petal=document.createElement('i')
    petal.style.cssText='left:'+(17+i*37%88)+'%;animation-delay:-'+i*2.47+'s;animation-duration:'+(7+i%6)+'s;opacity:'+(i%3+1)*.24
@@ -632,7 +615,7 @@ if(!reduce){
 
 // Start once all chapter controls have been bound.
 function openForest(){
- const chapter=({'#forest':7,'#abduction':8,'#hanuman':10})[location.hash]
+ const chapter=({'#forest':7,'#abduction':8,'#hanuman':9})[location.hash]
  if(!chapter)return
  history.scrollRestoration='manual'
  const target=max()*(stops[chapter]+.015)/distance
@@ -642,3 +625,5 @@ function openForest(){
 openForest()
 addEventListener('hashchange',openForest)
 sync()
+
+begin([...boot,prince.decode()],reduce)
