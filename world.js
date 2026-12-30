@@ -18,39 +18,6 @@ export function start(state,stage){
  }
  new ResizeObserver(resize).observe(stage)
  resize()
- // A small volume of starlight. The pointer brightens only nearby dust.
- const field=new T.BufferGeometry()
- const positions=Array.from({length:660},()=>[(Math.random()-.5)*5,(Math.random()-.5)*3,Math.random()*2-1])
- field.setAttribute('position',new T.Float32BufferAttribute(positions.flat(),3))
- const stars=new T.Points(field,new T.ShaderMaterial({
-   uniforms:{time:{value:0},strength:{value:0},cursor:{value:new T.Vector2()}},
-   depthWrite:false,transparent:true,blending:T.AdditiveBlending,
-   vertexShader:`uniform float time,strength;
-   uniform vec2 cursor;
-   varying float alpha;
-   varying float heat;
-   void main(){
-     vec3 pos=position;
-     float seed=pos.x*78.+pos.y*49.;
-     pos.x+=.044*sin(seed+time*.25);
-     pos.y+=.064*cos(seed+time*.21);
-     gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
-     vec2 uv=gl_Position.xy/gl_Position.w;
-     heat=smoothstep(-.6,.6,uv.x);
-     float d=length((uv-cursor)*vec2(1.77,1.));
-     float nearPointer=1.-smoothstep(.04,.48,d);
-     alpha=strength*(.47+.39*sin(time*1.7+seed))*(.57+nearPointer);
-     alpha*=smoothstep(.09,.35,abs(uv.y-.28))*(1.-smoothstep(.77,1.,abs(uv.y)));
-     gl_PointSize=1.3+1.1*(1.+pos.z)+nearPointer*2.;
-   }`,
-   fragmentShader:`varying float alpha,heat;
-   void main(){
-     vec2 r=gl_PointCoord-.5;
-     vec3 tint=mix(vec3(.55,.78,1.),vec3(1.,.65,.28),heat);
-     gl_FragColor=vec4(tint,alpha*exp(-dot(r,r)*17.));
-   }`
- }))
- world.add(stars)
  const wings=[]
  for(let i=0;i<3;i++){
    const butterfly=new T.Group()
@@ -100,18 +67,13 @@ export function start(state,stage){
  }))
  world.add(sheet)
  stage.dataset.renderer='three'
- let intensity=0
+
  renderer.setAnimationLoop(ms=>{
    const t=ms*.001,p=state.progress
    const turn=Math.min(1,Math.max(0,(p-.32)/.61))
    sheet.visible=turn>0&&turn<1
    sheet.material.uniforms.turn.value=turn
    sheet.material.uniforms.alpha.value=Math.sin(Math.PI*turn)**2
-   intensity+=((state.hover?1:0)-intensity)*.04
-   stars.visible=p<.74
-   stars.material.uniforms.time.value=t
-   stars.material.uniforms.strength.value=Math.max(0,1-p*1.4)
-   stars.material.uniforms.cursor.value.set(intensity>.05?state.x*2:9,-state.y*2)
    wings.forEach(({butterfly,pair},i)=>{
      butterfly.position.set(.12+i*.42+.27*Math.cos(t*.57+i*3),.26*Math.sin(t*.81+i*5)+.24-i*.15,.25)
      butterfly.rotation.z=Math.cos(t*.7+i)
@@ -121,8 +83,8 @@ export function start(state,stage){
      })
    })
    if(p>1.17) riverFrame?.(t)
-   renderer.domElement.hidden=p>=1.8
-   if(p<1.8)renderer.render(world,camera)
+   renderer.domElement.hidden=p>=1.8||p<.18
+   if(p>=.18&&p<1.8)renderer.render(world,camera)
  })
 }
 // Camera units match the 1672 x 941 artboard. The canvas follows the image
