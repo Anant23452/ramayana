@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:#030303;color:#ffefcb;scrollbar-width:none}
 body::-webkit-scrollbar{display:none}
-main{height:680svh}
+main{height:1260svh}
 #stage{position:fixed;inset:0;margin:auto;width:min(100vw,195dvh);height:min(100dvh,65vw);overflow:hidden;isolation:isolate;animation:light .9s both}
 section,section img,svg,canvas,#curtain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 section{transform-origin:50% 60%;overflow:hidden}
@@ -65,7 +65,11 @@ section img{mask:linear-gradient(transparent 5%,black 14% 84%,transparent 93%)}
 
 @keyframes light{from{opacity:0}to{opacity:1}}
 #home svg{display:none}
-#intro{background:#030303;isolation:isolate}
+html,body{background:#01040a}
+#intro{background:radial-gradient(ellipse 38% 46% at 12% 48%,#0c2a4a,transparent),radial-gradient(ellipse 36% 45% at 88% 48%,#0b2442,transparent),linear-gradient(#01040a,#030a14 48%,#01040a);isolation:isolate}
+#intro .wordmark image{filter:contrast(1.15)}
+#intro .trace,#intro .flight{color:#78caff}
+#intro .wave{stroke:#a6dcff}
 #intro .wordmark{
  inset:0;width:99%;height:auto;aspect-ratio:1672/340;
  margin:auto;overflow:visible;mix-blend-mode:screen;filter:contrast(1.16)
@@ -82,13 +86,12 @@ section img{mask:linear-gradient(transparent 5%,black 14% 84%,transparent 93%)}
  #home svg{display:block;width:63%;height:85%;margin:auto}
 }
 @media(prefers-reduced-motion:reduce){#universe canvas{display:block}}
-.rivals{position:absolute;inset:0;background:url(art/duality.png) center 16%/100% auto no-repeat;mask:radial-gradient(ellipse 25% 28% at 19% 42%,black,transparent),radial-gradient(ellipse 25% 28% at 81% 42%,black,transparent);animation:appear 7s ease-in-out infinite}
+.rivals{position:absolute;inset:0;background:url(art/duality.png) center 16%/100% auto no-repeat;mask:radial-gradient(ellipse 25% 28% at 19% 42%,black,transparent),radial-gradient(ellipse 25% 28% at 81% 42%,black,transparent);opacity:.33;mix-blend-mode:luminosity}
 .duel,.rivals{transition:filter .32s}
 .opening:has(#reveal[aria-pressed=true]) :is(.rivals,.duel){filter:opacity(0)}
 .flight{animation:flight 7s infinite;filter:drop-shadow(0 0 5px currentColor)}
 .flare{animation:flash 7s infinite;filter:drop-shadow(0 0 12px #ff9b22)}
 .sparks{animation:sparks 7s infinite}
-@keyframes appear{0%,100%{opacity:.08}32%,48%{opacity:.61}72%{opacity:.16}}
 @keyframes flight{0%,21%,49%,100%{opacity:0}25%,48%{opacity:1}}
 .trace{stroke-dasharray:1;filter:drop-shadow(0 0 6px currentColor);animation:write 7s linear infinite}
 @keyframes write{0%,21%{stroke-dashoffset:1;opacity:1}48%{stroke-dashoffset:0;opacity:1}64%,100%{stroke-dashoffset:0;opacity:0}}
@@ -96,11 +99,6 @@ section img{mask:linear-gradient(transparent 5%,black 14% 84%,transparent 93%)}
 @keyframes wave{0%,47%{opacity:0;transform:scale(.08)}49%{opacity:1}64%,100%{opacity:0;transform:scale(2.35)}}
 .ignite{stroke-dasharray:1;animation:ignite 7s infinite;filter:drop-shadow(0 0 7px #ffc04a)}
 @keyframes ignite{0%,47%{stroke-dashoffset:1;opacity:0}49%{opacity:1}57%,63%{stroke-dashoffset:0;opacity:1}76%,100%{opacity:0;stroke-dashoffset:0}}
-#intro .seal{inset:auto 0 4%;margin:auto;width:clamp(72px,10vw,160px);height:19%;aspect-ratio:auto;transition:opacity .4s}
-.opening:has(#reveal[aria-pressed=true]) .seal{opacity:0}
-.bloom use{transform:rotate(var(--angle));animation:unfold 7s var(--delay) infinite both}
-@keyframes unfold{0%,40%,100%{transform:rotate(calc(var(--angle)*.34)) scale(.78)}57%,77%{transform:rotate(var(--angle))}}
-.jewel{animation:flash 7s .42s infinite}
 @keyframes flash{0%,47%,72%,100%{opacity:0}49%{opacity:1}54%{opacity:.45}57%{opacity:.65}}
 @keyframes sparks{0%,47%{opacity:0;transform:scale(.03)}50%{opacity:1}69%,100%{opacity:0;transform:scale(1.9)}}
 .story{background:black;opacity:0;color:#fff4d6;text-shadow:0 2px 14px #1d0800}
@@ -123,7 +121,7 @@ section img{mask:linear-gradient(transparent 5%,black 14% 84%,transparent 93%)}
 #stage.later #sound::before{content:"Sound off"!important}
 #stage.later #sound[aria-pressed=true]::before{content:"Sound on"!important}
 .later #sound::after{display:none}
-#stage.later #next{background:radial-gradient(ellipse,#14090299,transparent 74%)}
+#stage.later #next{width:26%;left:auto;right:0;background:radial-gradient(ellipse,#14090299,transparent 74%)}
 dialog{max-height:90dvh}
 dialog button{font-size:clamp(23px,3.3vw,45px);margin:9px auto}
 @media(max-aspect-ratio:6/5){
@@ -157,3 +155,58 @@ dialog button{font-size:clamp(23px,3.3vw,45px);margin:9px auto}
 @keyframes hush{0%,100%{opacity:0;transform:translateY(.3em)}25%,78%{opacity:1;transform:none}}
 @media(min-aspect-ratio:6/5){#birth h2 span{display:block}}
 @media(prefers-reduced-motion:reduce){#birth p span:first-child{display:none}}
+.epic .vista{position:absolute;inset:0;transform-origin:65% 46%}
+.epic img{object-position:70% center}
+#mithila img{object-position:80% center}
+.epic:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#080708b5,transparent 56%)}
+.epic .caption{top:34%;width:35%}
+.epic h2{font-size:clamp(40px,5.4vw,110px);text-wrap:balance}
+.epic p{font-size:clamp(15px,1.45vw,28px);text-wrap:pretty}
+.epic small{text-transform:uppercase}
+.epic.arrived small{display:block;animation:inscription 1.1s both}
+.epic.arrived h2{animation:lift .95s .12s both}
+.epic.arrived p{animation:lift 1s .4s both}
+#ashram .vista{width:100%;height:auto;aspect-ratio:1672/941;margin:auto;transform-origin:42% 60%}
+#ashram canvas{display:block}
+#ashram .caption{top:auto;bottom:11%;left:66%;width:30%}
+#ashram h2{font-size:4.4vw}
+#ashram:after{background:linear-gradient(110deg,transparent 54%,#170903bd 80%)}
+#mithila i{position:absolute;top:-5%;background:linear-gradient(35deg,#7f1427,#e35359,#ffb591);width:1vw;height:1.4vw;border-radius:60% 5% 80% 20%;animation:petals 9s linear infinite}
+@keyframes petals{to{transform:translate(-15vw,115vh) rotate(470deg) rotateX(520deg)}}
+#exile .vista:after,#lanka .vista:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 35% 11% at 52% 40%,#fff1cd42,transparent),radial-gradient(ellipse 43% 12% at 80% 67%,#d8e7ff40,transparent);animation:mist 12s ease-in-out infinite alternate}
+#lanka .vista:after{top:52%}
+@keyframes mist{from{transform:translateX(-13%);opacity:.35}to{transform:translateX(10%)}}
+dialog{max-width:95vw;overflow:auto;overscroll-behavior:contain;padding:34px 6vw}
+dialog button{font-size:clamp(20px,2.1vw,37px);margin:3px auto}
+@media(max-aspect-ratio:6/5){
+ .epic:after,#ashram:after{background:linear-gradient(#09060850,transparent 20% 43%,#060507ee 88%)}
+ .epic .caption,#ashram .caption{width:88%;top:auto;bottom:10%;left:6%}
+ .epic h2,#ashram h2{font-size:clamp(32px,8vw,62px)}
+ .epic p{margin:.35em 0;font-size:clamp(14px,3.6vw,21px);line-height:1.35}
+ #ashram{background:#130a06}
+ #ashram .vista{width:146%;inset:6% auto auto 0;mask:linear-gradient(transparent,black 12% 82%,transparent)}
+ .epic:not(#ashram) img{height:80%;mask:linear-gradient(black 70%,transparent)}
+ #mithila i{width:2vw;height:2.6vw}
+}
+@media(max-aspect-ratio:3/4){
+ #ashram .vista{top:13%}
+ .epic:not(#ashram) img{height:69%}
+}
+@media(prefers-reduced-motion:reduce){#intro .wordmark{display:block}}
+#lanka img{object-position:83% center}
+#stage.later #next{font-size:clamp(10px,1vw,18px)}
+@media(max-aspect-ratio:6/5){#stage.later #next{width:auto}}
+@media(min-aspect-ratio:6/5){
+ #lanka .caption{top:auto;bottom:12%}
+ #lanka:after{background:linear-gradient(35deg,#080509e6,transparent 56%)}
+}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:6/5){
+ #ashram .vista{width:121%;top:0}
+ #ashram:after{background:linear-gradient(transparent 45%,#100903 78%)}
+}
+@media(max-height:490px) and (orientation:landscape){
+ .epic .caption,#ashram .caption{top:auto;bottom:13%;width:39%}
+ #ashram .caption{left:59%}
+ .epic h2,#ashram h2{font-size:4.5vw}
+ .epic p{font-size:clamp(12px,1.8vw,16px);margin:.35em 0;line-height:1.32}
+}

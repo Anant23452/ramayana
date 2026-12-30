@@ -1,5 +1,8 @@
 const el=id=>document.getElementById(id)
-const stage=el('stage'), panels=['intro','folio','city','palace','birth'].map(el)
+const stage=el('stage'), panels=['intro','folio','city','palace','birth','ashram','mithila','exile','lanka'].map(el)
+const end=panels.length-1
+const labels=['Scroll to begin','Enter Ayodhya','The Royal Palace','The Birth of Rama','The First Arrow','Mithila','Into the Forest','The Abduction','Return to opening']
+document.querySelector('main').style.height=(100+145*end)+'svh'
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const state={progress:0,x:0,y:0,hover:false}
 let smooth
@@ -181,7 +184,7 @@ function waterLens(T,source){
      spec+=exp(-abs(d-.904)*39.)*glint*.72;
      float caustic=.82+.045*sin(5.*a-time*2.)+.024*sin(9.*a+time*3.);
      spec+=exp(-abs(d-caustic)*65.)*pow(.5+.5*sin(4.*a-time*3.),3.)*.8;
-     vec3 light=mix(vec3(.44,.8,1.),vec3(1.,.78,.41),.5+.5*sin(a+time*.45));
+     vec3 light=mix(vec3(.44,.8,1.),vec3(.37,.63,1.),.5+.5*sin(a+time*.45));
      color*=1.-.57*smoothstep(.72,1.,d);
      color+=light*(spec+glint*.17*edge);
      float opacity=1.-smoothstep(.98,1.025,d);
@@ -203,7 +206,7 @@ ink.width=ink.height=480
 const brush=ink.getContext('2d')
 ink.style.clipPath='circle(36% at center)'
 universe.append(ink)
-let lens,selection=0,raf=0,fadeTimer
+let lens,selection=0,raf=0
 if(!reduce)import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then(T=>{
  lens=waterLens(T,ink)
  ink.replaceWith(lens.canvas)
@@ -263,13 +266,11 @@ function explore(cx,cy){
  const rect=universe.getBoundingClientRect()
  px=cx-rect.left;py=cy-rect.top
  if(k<.01){x=px;y=py;zone=x<rect.width*.35?0:x<rect.width*.65?1:y<rect.height*.66?2:3}
- clearTimeout(fadeTimer)
  reveal(true)
- fadeTimer=setTimeout(()=>reveal(false),2500)
 }
 target.onpointermove=e=>{if(e.pointerType!=='touch'||e.buttons)explore(e.clientX,e.clientY)}
 target.onpointerdown=e=>explore(e.clientX,e.clientY)
-target.onpointerup=e=>{if(e.pointerType==='touch')fadeTimer=setTimeout(()=>reveal(false),1350)}
+target.onpointerup=e=>{if(e.pointerType==='touch')reveal(false)}
 target.onpointerleave=e=>{if(e.pointerType!=='touch')reveal(false)}
 target.onpointercancel=target.onblur=()=>reveal(false)
 window.addEventListener('blur',()=>reveal(false))
@@ -278,7 +279,6 @@ function visit(i){
  const b=universe.getBoundingClientRect()
  selection=(i+4)%4
  explore(b.left+b.width*[.23,.5,.78,.78][selection],b.top+b.height*(selection===3?.76:.56))
- clearTimeout(fadeTimer)
 }
 target.onclick=e=>{if(e.detail===0)visit(state.hover?selection+1:selection)}
 target.onkeydown=e=>{
@@ -295,16 +295,25 @@ function fade(x){
  return v*v*(3-2*v)
 }
 function sync(){
- const p=state.progress=4*clamp(scrollY/max())
+ const p=state.progress=end*clamp(scrollY/Math.max(1,max()))
  const a=fade(p),b=fade(p-1),index=Math.round(p)
  const c=fade((p-2-.23)*1.44),d=fade((p-3-.18)*1.56)
- const visibility=[1-a,a*(1-b),b*(1-c),c*(1-d),d]
+ const visibility=[1-a,a*(1-b),b*(1-c),c*(1-d),d*(1-fade(p-4))]
+ for(let i=5;i<=end;i++){
+   const panel=panels[i],local=p-i
+   const alpha=fade(local+1)*(1-fade(local))
+   visibility.push(alpha)
+   panel.classList.toggle("arrived",Math.abs(local)<.5)
+   panel.querySelector(".caption").style.opacity=clamp((.48-Math.abs(local))*6)
+   if(alpha&&!reduce)panel.querySelector(".vista").style.transform=`scale(${1.055+.063*local})`
+ }
+ if(visibility[5])startLesson()
  state.crossing=clamp((p-2.34)/1.4)
  state.arrival=d
  stage.classList.toggle('later',index>=3)
  el('palace').querySelector('.caption').style.opacity=clamp((p-2.78)*5)*clamp((3.31-p)*5)
  el('birth').classList.toggle('arrived',p>3.6)
- el('birth').querySelector('.caption').style.opacity=clamp((p-3.59)*3.8)
+ el('birth').querySelector('.caption').style.opacity=clamp((p-3.59)*3.8)*clamp((4.48-p)*6)
  panels.forEach((panel,i)=>{
    panel.style.opacity=visibility[i]
    panel.style.visibility=visibility[i]?'visible':'hidden'
@@ -322,21 +331,20 @@ function sync(){
  el('river').style.strokeDashoffset=1-clamp((p-.58)*2)
  stage.classList.toggle('opening',index===0)
  el('reveal').hidden=index!==0
- el('next').setAttribute('aria-label',['Scroll to begin','Enter Ayodhya','The Royal Palace','The Birth of Rama','Return to opening'][index])
+ el('next').setAttribute('aria-label',labels[index])
  if(index)reveal(false)
 }
 addEventListener('scroll',sync,{passive:true})
 addEventListener('resize',sync)
-sync()
 const menu=document.querySelector('dialog')
 function go(i){
  if(menu.open) menu.close()
- const target=max()*i/4
+ const target=max()*i/end
  if(smooth?.scrollTo) smooth.scrollTo(target,{duration:1.65})
  else window.scrollTo({top:target,behavior:reduce?'instant':'smooth'})
 }
 el('home').onclick=()=>go(0)
-el('next').onclick=()=>go((Math.round(state.progress)+1)%5)
+el('next').onclick=()=>go((Math.round(state.progress)+1)%panels.length)
 el('chapters').onclick=()=>{smooth?.stop();menu.showModal()}
 menu.onclose=()=>smooth?.start()
 el('close').onclick=()=>menu.close()
@@ -365,3 +373,112 @@ el('sound').onclick=async()=>{
  else await audio.resume()
  el('sound').setAttribute('aria-pressed',audio.state==='running')
 }
+
+// The figure is registered in portrait pixels. Shoulder, wrist and nock
+// share this space so the string stays attached throughout the draw.
+const prince=new Image()
+prince.src='art/prince.png'
+const lesson=el('ashram').querySelector('canvas').getContext('2d')
+let playing=false
+function startLesson(){
+ if(playing)return
+ playing=true
+ const began=performance.now()
+ function frame(now){
+   if(Math.abs(state.progress-5)>.83){playing=false;return}
+   if(prince.naturalWidth){
+     drawLesson(reduce?3.1:((now-began)/1000)%7)
+     if(reduce){playing=false;return}
+   }
+   requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+}
+function drawLesson(t){
+ const c=lesson
+ const phase=(a,b)=>{const u=clamp((t-a)/(b-a));return u*u*(3-2*u)}
+ const lift=phase(.25,1.96)-phase(4.56,6.55)
+ const pull=phase(1.3,3)-phase(3.76,3.85)
+ const recoil=phase(3.76,3.93)-phase(4.3,5.42)
+ const flex=pull+.036*Math.sin(68*(t-3.85))*Math.exp(-11*Math.max(0,t-3.85))*Number(t>3.85)
+ const rise=5*Math.sin(t*2.5)-9*lift
+ const gripX=975+144*lift, gripY=603-294*lift+rise+22*recoil
+ const tipX=gripX-136-flex*174,span=661-flex*72
+ const nock=tipX-245*pull
+ const handX=gripX-136-419*(phase(1.3,3)-phase(4.72,6.42))-78*recoil
+ const handY=gripY-37+108*(phase(4.8,5.48)-phase(5.55,6.44))
+ c.clearRect(0,0,1672,941)
+ c.save()
+ c.translate(577,322)
+ c.scale(.28,.28)
+ c.lineCap='round'
+ const shape=(d,fill,stroke,width=1)=>{
+   const path=new Path2D(d)
+   if(fill){c.fillStyle=fill;c.fill(path)}
+   if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke(path)}
+ }
+ const oval=(x,y,w,h,color)=>{
+   c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fillStyle=color;c.fill()
+ }
+ // Rounded tapered limbs. Light falls on the upper edge.
+ function arm(x,y,u,v,r,s,band){
+   c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x))
+   const d=Math.hypot(v-y,u-x),g=c.createLinearGradient(0,-r,0,r)
+   ;['#ffb850','#884015','#4d200b','#2e1006','#210d05'].forEach((color,i)=>g.addColorStop([0,.08,.37,.71,1][i],color))
+   shape(`M0 ${-r} Q${d*.44} ${-r-4} ${d} ${-s} A${s} ${s} 0 0 1 ${d} ${s} Q${d*.45} ${r+7} 0 ${r} A${r} ${r} 0 0 1 0 ${-r}`,g)
+   if(band){
+     const a=d*.7,w=r*.3+s*.7
+     for(const offset of [-8,0,8])shape(`M${a+offset} ${-w} q13 ${w} 0 ${2*w}`,null,offset?'#693005':'#c58127',7)
+   }
+   c.restore()
+ }
+ oval(475,1510,557,39,'#17080390')
+ oval(475,1508,525,18,'#0d0503b8')
+ // Far arm behind the sash.
+ const jointX=(gripX+603)/2, jointY=(gripY+370)/2+72-55*lift
+ arm(598,371+rise,jointX,jointY,54,37,true)
+ arm(jointX,jointY,gripX,gripY,39,24,true)
+ c.save()
+ c.translate(0,1510)
+ c.scale(1,1-rise/1510)
+ c.translate(0,-1510)
+ c.clip(new Path2D('M330 0H630V275L690 343L610 461L604 552L634 632L712 794L748 995L806 1178L869 1397L1024 1490V1536H783L753 1382L552 1180L445 1151L186 1392L160 1536H0V1470L95 1390L172 1100L273 871L349 682L375 576L346 465L302 370L350 325L407 310L337 307Z'))
+ c.drawImage(prince,0,0,1024,1536)
+ c.restore()
+ // Bow limbs bend under tension and ring briefly after release.
+ for(const dir of [-1,1]){
+   const end=gripY+dir*span
+   shape(`M${gripX} ${gripY} C${gripX+36} ${gripY+dir*356} ${tipX-40} ${end-dir*107} ${tipX} ${end} l-8 ${dir*21} Q${tipX-51} ${end-dir*62} ${gripX-130} ${gripY+dir*409} Q${gripX-5} ${gripY+dir*205} ${gripX-24} ${gripY}Z`,'#381509','#ffc86b',3)
+   shape(`M${tipX} ${end} L${nock} ${gripY-37}`,null,'#49280e',3)
+   oval(tipX,end,10,13,'#a8641d')
+ }
+ oval(gripX-7,gripY,35,47,'#481b07')
+ for(let i=-2;i<2;i++)arm(gripX-8,gripY+i*18,gripX+17,gripY+i*18+2,11,8,false)
+ // Project the pulling elbow back as the hand reaches the cheek.
+ const elbowX=548-402*(phase(1.18,3)-phase(4.35,6.5))-38*recoil
+ const elbowY=635-314*lift+100*(1-phase(1.18,3))*lift+rise
+ arm(363,379+rise,elbowX,elbowY,57,36,true)
+ arm(elbowX,elbowY,handX-28,handY,38,26,true)
+ oval(handX-13,handY,44,31,'#50200b')
+ if(t<4.35||t>6.1){
+   c.save()
+   c.globalAlpha=t>6?phase(6.1,6.7):1
+   const flight=Math.max(0,t-3.85)
+   c.translate(nock+6800*flight,gripY-37+220*flight*flight)
+   shape('M0 0H710',null,'#361b08',8)
+   shape('M744 0L690 -14L699 0L690 14Z','#392211','#ffdba4',2)
+   shape('M24 0L-4 -17H66L92 0L66 16H-4Z','#b16420','#ffcb75',2)
+   c.restore()
+ }
+ c.restore()
+}
+if(!reduce){
+ for(let i=0;i<16;i++){
+   const petal=document.createElement('i')
+   petal.style.cssText='left:'+(17+i*37%88)+'%;animation-delay:-'+i*2.47+'s;animation-duration:'+(7+i%6)+'s;opacity:'+(i%3+1)*.24
+   el('mithila').querySelector('.vista').append(petal)
+ }
+}
+
+// Start once all chapter controls have been bound.
+sync()
