@@ -203,7 +203,11 @@ dialog button{font-size:clamp(20px,2.1vw,37px);margin:3px auto}
 .firelight{position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(ellipse 23% 34% at 55% 16%,#ffb53d7a,transparent);animation:flicker 1.76s infinite alternate}
 @keyframes flicker{0%,32%,65%{opacity:.24}14%,41%,74%,100%{opacity:.73}28%,80%{opacity:.48}}
 #exilebook{object-position:54% center;transform-origin:56% 53%}
-#valley{opacity:0;transform-origin:67% 49%}
+#valley{opacity:0;transform-origin:67% 49%;object-position:60% center}
+.vista .motion{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#mithila .motion{object-position:56% center;transform-origin:56% 51%}
+#exile .motion{object-position:60% center;transform-origin:67% 49%}
+@media(max-aspect-ratio:1/1){#exile .motion,#valley{object-position:58% center}}
 #meeting .vista{overflow:hidden}
 #shadow{object-position:75% center;transform-origin:70% 44%}
 #guardian{opacity:0;object-position:74% center;transform-origin:79% 64%}

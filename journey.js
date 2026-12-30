@@ -301,11 +301,11 @@ function fade(x){
 // Extra scroll ranges hold the chapter while the camera changes shots.
 // Chapter links and native scroll both use this same distance map.
 const openingSpan=reduce?0:.74
-const holds=[0,0,0,0,0,0,reduce?0:.63,1.18,3.85,1.24,reduce?1:2.82]
+const holds=[0,0,0,0,0,0,reduce?0:1,reduce?1:3.5,3.85,1.24,reduce?1:2.82]
 const stops=panels.map((_,i)=>i+(i?openingSpan:0)+holds.slice(0,i).reduce((sum,x)=>sum+x,0))
 const distance=stops[end]+holds[end]
 const cues={
- 7:[[1,'Turn the page']],
+ 7:reduce?[[1,'Turn the page']]:[[.41,'Sunrise'],[.68,'Sunset'],[1,'Moonrise']],
  8:[[.35,'Jatayu'],[.57,'The fall'],[.93,'Lanka']],
  9:[[1,'The pursuit']],
  10:reduce?[[1,'Hanuman']]:[[.35,'The guardian'],[.62,'The gada'],[1,'Hanuman']]
@@ -324,13 +324,98 @@ function narrate(lines,weights){
 function marriage(u){
  if(!reduce)el('silk').style.transform='scale('+(1.24-.24*u)+')'
 }
+
+// Paint in the artboard's coordinates, before object-fit crops the view.
+function atmosphere(id,paint){
+ const photo=el(id),layer=document.createElement('canvas')
+ layer.className='motion'
+ layer.width=1672;layer.height=941
+ layer.setAttribute('aria-hidden','true')
+ const c=layer.getContext('2d')
+ return t=>{
+   if(!photo.naturalWidth)return
+   if(!layer.isConnected)photo.after(layer)
+   layer.style.transform=photo.style.transform
+   layer.style.opacity=photo.style.opacity
+   c.drawImage(photo,0,0,1672,941)
+   c.save();paint(c,photo,t);c.restore()
+ }
+}
+function halo(c,x,y,r,color){
+ const g=c.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,color);g.addColorStop(1,'transparent')
+ c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
+}
+const hearth=atmosphere('silk',(c,img,t)=>{
+ const flicker=Math.sin(11*t)+.6*Math.sin(17*t)+.4*Math.sin(26*t)
+ // Each ribbon rises independently, remaining anchored at the brazier.
+ for(const [x,w,s] of [[746,129,1],[875,223,3]]){
+   for(let y=0;y<228;y+=2){
+     const h=1-y/228
+     const dx=h*(16*Math.sin(y*.036+t*8+s)+9*Math.sin(y*.087+t*13)+12*Math.sin(t*5+s))
+     const dy=h*(18*flicker+13*Math.sin(t*6+y*.025+s))
+     c.drawImage(img,x+dx,Math.max(0,y+dy),w,2.5,x,y,w,2)
+   }
+ }
+ c.globalCompositeOperation='lighter'
+ c.globalAlpha=.22+.055*flicker
+ halo(c,927,217,458,'#ff7a0a')
+ halo(c,924,490,310,'#ff650d')
+ for(let i=1;i<=38;i++){
+   const q=(i*.618+t*(.41+.21*Math.sin(i)))%1
+   const x=924+110*Math.sin(43*i)+q*30*Math.cos(t*4+i),y=229-265*q
+   c.globalAlpha=Math.sin(Math.PI*q)*.76
+   halo(c,x,y,7,'#ff7300')
+   c.fillStyle='#ffeeb0';c.fillRect(x,y,1.8,3.6)
+ }
+})
+const pathLight=atmosphere('valley',(c,img,t)=>{
+ const u=state.day||0,night=ease(u,.49,.76),rise=ease(u,0,.22),moon=ease(u,.66,.98)
+ // Let the wind catch robes and the edge of Sita's veil, keeping feet planted.
+ for(const [x,w,y] of [[951,140,440],[1090,115,432],[1207,116,434]]){
+   for(let j=0;j<310;j+=3){
+     const sway=Math.sin(Math.PI*j/310)*(2*Math.sin(2*t+x+j*.012)+3*Math.sin(u*10+x))
+     c.drawImage(img,x+sway,y+j,w,3,x,y+j,w,3)
+   }
+ }
+ c.globalCompositeOperation='multiply'
+ c.fillStyle='rgba(255,122,65,'+(.6*Math.sin(Math.PI*ease(u,.34,.73)))+')'
+ c.fillRect(0,0,1672,941)
+ const dusk=Math.max(.65*(1-rise),night)
+ c.fillStyle='rgba(24,58,101,'+dusk+')';c.fillRect(0,0,1672,941)
+ c.globalCompositeOperation='source-over'
+ c.fillStyle='rgba(6,18,41,'+(.22*dusk)+')';c.fillRect(0,0,1672,941)
+ c.globalCompositeOperation='lighter'
+ const sx=650+540*u,sy=196-108*Math.sin(Math.PI*Math.min(1,u/.59))
+ c.globalAlpha=rise*(1-ease(u,.46,.59))
+ halo(c,sx,sy,270,'#ff8f39');halo(c,sx,sy,92,'#ffd283')
+ c.fillStyle='#fff9db';c.beginPath();c.arc(sx,sy,21,0,7);c.fill()
+ const mx=1000-110*moon,my=174-88*moon
+ c.globalAlpha=moon
+ halo(c,mx,my,196,'#648dc5');halo(c,mx,my,64,'#aaccef')
+ c.fillStyle='#e5effe';c.beginPath();c.arc(mx,my,24,0,7);c.fill()
+ for(let i=1;i<115;i++){
+   const x=457+(i*193.74)%1070+26*Math.sin(t*.49+i),y=545+233*Math.sin(i*48)+34*Math.cos(i+t*.67)
+   c.globalAlpha=night*Math.pow(.5+.5*Math.sin(i*32+t*(1.1+i%4*.28)),3)
+   halo(c,x,y,9+i%13,'#b8e760')
+   c.fillStyle='#fff9b2';c.beginPath();c.arc(x,y,1+i%3*.61,0,7);c.fill()
+ }
+})
+function lightFrame(ms){
+ const p=state.progress
+ if(p>5&&p<6.52)hearth(ms/1000)
+ if(p>=6.52&&p<8)pathLight(ms/1000)
+ requestAnimationFrame(lightFrame)
+}
+if(!reduce)requestAnimationFrame(lightFrame)
 function exile(u){
- const blend=reduce?Number(u>.5):ease(u,.38,.79)
+ const blend=reduce?Number(u>.5):ease(u,.08,.31)
+ state.day=clamp((u-.27)/.73)
  el('valley').style.opacity=blend
  el('exilebook').style.opacity=1-ease(blend,.8,1)
  if(!reduce){
-   el('exilebook').style.transform='scale('+(1+.65*ease(u,0,.83))+')'
-   el('valley').style.transform='scale('+(1.19-.19*ease(u,.33,1))+')'
+   el('exilebook').style.transform='scale('+(1+.65*ease(u,0,.32))+')'
+   el('valley').style.transform='scale('+(1.21-.21*ease(u,.23,.7)+.09*ease(u,.7,1))+')'
  }
 }
 function meeting(u){
