@@ -301,14 +301,13 @@ function fade(x){
 // Extra scroll ranges hold the chapter while the camera changes shots.
 // Chapter links and native scroll both use this same distance map.
 const openingSpan=reduce?0:.74
-const holds=[0,0,0,0,0,0,reduce?0:1,reduce?1:3.5,3.85,1.24,reduce?1:2.82]
+const holds=[0,0,0,0,0,0,reduce?0:1,reduce?0:.56,3.85,1.24,reduce?0:1.7]
 const stops=panels.map((_,i)=>i+(i?openingSpan:0)+holds.slice(0,i).reduce((sum,x)=>sum+x,0))
 const distance=stops[end]+holds[end]
 const cues={
- 7:reduce?[[1,'Turn the page']]:[[.41,'Sunrise'],[.68,'Sunset'],[1,'Moonrise']],
  8:[[.35,'Jatayu'],[.57,'The fall'],[.93,'Lanka']],
  9:[[1,'The pursuit']],
- 10:reduce?[[1,'Hanuman']]:[[.35,'The guardian'],[.62,'The gada'],[1,'Hanuman']]
+ 10:reduce?[]:[[.5,'The gada'],[1,'Hanuman']]
 }
 document.querySelector('main').style.height=(100+145*distance)+'svh'
 const ease=(x,a,b)=>{const q=clamp((x-a)/(b-a));return q*q*(3-2*q)}
@@ -369,72 +368,22 @@ const hearth=atmosphere('silk',(c,img,t)=>{
    c.fillStyle='#ffeeb0';c.fillRect(x,y,1.8,3.6)
  }
 })
-const pathLight=atmosphere('valley',(c,img,t)=>{
- const u=state.day||0,night=ease(u,.49,.76),rise=ease(u,0,.22),moon=ease(u,.66,.98)
- // Let the wind catch robes and the edge of Sita's veil, keeping feet planted.
- for(const [x,w,y] of [[951,140,440],[1090,115,432],[1207,116,434]]){
-   for(let j=0;j<310;j+=3){
-     const sway=Math.sin(Math.PI*j/310)*(2*Math.sin(2*t+x+j*.012)+3*Math.sin(u*10+x))
-     c.drawImage(img,x+sway,y+j,w,3,x,y+j,w,3)
-   }
- }
- c.globalCompositeOperation='multiply'
- c.fillStyle='rgba(255,122,65,'+(.6*Math.sin(Math.PI*ease(u,.34,.73)))+')'
- c.fillRect(0,0,1672,941)
- const dusk=Math.max(.65*(1-rise),night)
- c.fillStyle='rgba(24,58,101,'+dusk+')';c.fillRect(0,0,1672,941)
- c.globalCompositeOperation='source-over'
- c.fillStyle='rgba(6,18,41,'+(.22*dusk)+')';c.fillRect(0,0,1672,941)
- c.globalCompositeOperation='lighter'
- const sx=650+540*u,sy=196-108*Math.sin(Math.PI*Math.min(1,u/.59))
- c.globalAlpha=rise*(1-ease(u,.46,.59))
- halo(c,sx,sy,270,'#ff8f39');halo(c,sx,sy,92,'#ffd283')
- c.fillStyle='#fff9db';c.beginPath();c.arc(sx,sy,21,0,7);c.fill()
- const mx=1000-110*moon,my=174-88*moon
- c.globalAlpha=moon
- halo(c,mx,my,196,'#648dc5');halo(c,mx,my,64,'#aaccef')
- c.fillStyle='#e5effe';c.beginPath();c.arc(mx,my,24,0,7);c.fill()
- for(let i=1;i<115;i++){
-   const x=457+(i*193.74)%1070+26*Math.sin(t*.49+i),y=545+233*Math.sin(i*48)+34*Math.cos(i+t*.67)
-   c.globalAlpha=night*Math.pow(.5+.5*Math.sin(i*32+t*(1.1+i%4*.28)),3)
-   halo(c,x,y,9+i%13,'#b8e760')
-   c.fillStyle='#fff9b2';c.beginPath();c.arc(x,y,1+i%3*.61,0,7);c.fill()
- }
-})
 function lightFrame(ms){
- const p=state.progress
- if(p>5&&p<6.52)hearth(ms/1000)
- if(p>=6.52&&p<8)pathLight(ms/1000)
+ if(state.progress>5&&state.progress<6.52)hearth(ms/1000)
  requestAnimationFrame(lightFrame)
 }
 if(!reduce)requestAnimationFrame(lightFrame)
 function exile(u){
- const blend=reduce?Number(u>.5):ease(u,.08,.31)
- state.day=clamp((u-.27)/.73)
- el('valley').style.opacity=blend
- el('exilebook').style.opacity=1-ease(blend,.8,1)
- if(!reduce){
-   el('exilebook').style.transform='scale('+(1+.65*ease(u,0,.32))+')'
-   el('valley').style.transform='scale('+(1.21-.21*ease(u,.23,.7)+.09*ease(u,.7,1))+')'
- }
+ state.trail=u
+ // Retain the illustrated landscape if motion is disabled or WebGL fails.
+ el('valley').style.opacity=reduce?1:ease(u,0,.4)
 }
 function meeting(u){
- const hero=reduce?Number(u>.26):ease(u,.18,.34)
- const orbit=reduce?0:ease(u,.36,.47)*(1-ease(u,.83,.96))
- const backdrop=el('guardian')
- el('shadow').style.opacity=1-hero
- backdrop.style.opacity=hero
+ const orbit=reduce?0:ease(u,.15,.32)*(1-ease(u,.78,.97))
  el('orbit').style.opacity=orbit
  state.orbit=orbit
- state.angle=clamp((u-.4)/.5)
- if(!reduce){
-   el('shadow').style.transform='scale('+(1+.45*ease(u,0,.35))+')'
-   backdrop.style.transform='scale('+(1+.35*ease(u,.2,.45)-.35*ease(u,.84,1))+')'
- }
- const label=el('meeting').querySelector('h2')
- const title=u<.27?'A Shadow':'Hanuman'
- if(label.textContent!==title)label.textContent=title
- narrate(verseSets[2],[1-hero,hero])
+ state.angle=clamp((u-.23)/.64)
+ if(!reduce)el('guardian').style.transform='scale('+(1+.26*ease(u,0,.32)-.26*ease(u,.78,1))+')'
 }
 function crossing(u){
  const cut=(a,b)=>reduce?Number(u>(a+b)/2):ease(u,a,b)
@@ -524,6 +473,7 @@ function sync(){
  el('river').style.strokeDashoffset=1-clamp((p-.58)*2)
  stage.classList.toggle('opening',index===0)
  el('reveal').hidden=index!==0
+ if(index!==7)el('replay').hidden=true
  const beat=cues[index]?.find(([q])=>q*holds[index]>raw-stops[index]+.09)
  state.nextBeat=beat?stops[index]+beat[0]*holds[index]:undefined
  el('next').setAttribute('aria-label',beat?.[1]||labels[index])
@@ -681,4 +631,8 @@ if(!reduce){
 }
 
 // Start once all chapter controls have been bound.
+if(location.hash==='#forest'){
+ history.scrollRestoration='manual'
+ window.scrollTo({top:max()*(stops[7]+.015)/distance,behavior:'instant'})
+}
 sync()

@@ -1,3 +1,4 @@
+import {makeTrail} from './trail.js'
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js'
 
 export function start(state,stage){
@@ -22,7 +23,8 @@ export function start(state,stage){
  const passage=palacePass()
  const sea=islandPass(), arrival=document.getElementById('arrival')
  const orbit=document.getElementById('orbit')
- let mace
+ const trail=document.getElementById('trail')
+ let walk, mace
  const frame=renderer.domElement
  const wings=[]
  for(let i=0;i<3;i++){
@@ -90,7 +92,8 @@ export function start(state,stage){
    })
    if(p>1.17&&p<2.82) riverFrame?.(t)
    const inside=p>2.34&&p<3.74
-   const layer=p>9.1&&state.orbit>0?orbit:p>=7.99&&p<8.85&&state.shot>.62?arrival:null
+   if(p>5.5&&!walk)walk=makeTrail(T)
+   const layer=p>=6.97&&p<7.99?trail:p>9.1&&state.orbit>0?orbit:p>=7.99&&p<8.85&&state.shot>.62?arrival:null
    if(layer){
      if(frame.parentNode!==layer)layer.append(frame)
      if(frame.width!==Math.floor(layer.clientWidth*renderer.getPixelRatio())||
@@ -98,7 +101,8 @@ export function start(state,stage){
        renderer.setSize(layer.clientWidth,layer.clientHeight,false)
      }
      frame.hidden=false
-     if(layer===arrival)sea(renderer,t,layer,state.cloud)
+     if(layer===trail)walk(renderer,t,trail,state.trail||0)
+     else if(layer===arrival)sea(renderer,t,layer,state.cloud)
      else{mace??=gadaPass(); mace(renderer,t,layer,state.angle)}
      return
    }

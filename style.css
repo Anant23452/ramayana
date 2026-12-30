@@ -178,7 +178,7 @@ dialog button{font-size:clamp(23px,3.3vw,45px);margin:9px auto}
 #ashram:after{background:linear-gradient(110deg,transparent 54%,#170903bd 80%)}
 #mithila i{position:absolute;top:-5%;background:linear-gradient(35deg,#7f1427,#e35359,#ffb591);width:1vw;height:1.4vw;border-radius:60% 5% 80% 20%;animation:petals 9s linear infinite}
 @keyframes petals{to{transform:translate(-15vw,115vh) rotate(470deg) rotateX(520deg)}}
-#exile .vista:after,#lanka .vista:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 35% 11% at 52% 40%,#fff1cd42,transparent),radial-gradient(ellipse 43% 12% at 80% 67%,#d8e7ff40,transparent);animation:mist 12s ease-in-out infinite alternate}
+#lanka .vista:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 35% 11% at 52% 40%,#fff1cd42,transparent),radial-gradient(ellipse 43% 12% at 80% 67%,#d8e7ff40,transparent);animation:mist 12s ease-in-out infinite alternate}
 #lanka .vista:after{top:52%}
 @keyframes mist{from{transform:translateX(-13%);opacity:.35}to{transform:translateX(10%)}}
 dialog{max-width:95vw;overflow:auto;overscroll-behavior:contain;padding:34px 6vw}
@@ -206,11 +206,8 @@ dialog button{font-size:clamp(20px,2.1vw,37px);margin:3px auto}
 #valley{opacity:0;transform-origin:67% 49%;object-position:60% center}
 .vista .motion{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #mithila .motion{object-position:56% center;transform-origin:56% 51%}
-#exile .motion{object-position:60% center;transform-origin:67% 49%}
-@media(max-aspect-ratio:1/1){#exile .motion,#valley{object-position:58% center}}
 #meeting .vista{overflow:hidden}
-#shadow{object-position:75% center;transform-origin:70% 44%}
-#guardian{opacity:0;object-position:74% center;transform-origin:79% 64%}
+#guardian{object-position:74% center;transform-origin:79% 64%}
 #orbit{position:absolute;inset:0;opacity:0}
 #orbit:has(canvas){background:radial-gradient(ellipse at 66% 42%,#6b3415,#241006 33%,#060403 76%)}
 #orbit canvas,#arrival canvas{width:100%!important;height:100%!important;margin:0!important}
@@ -268,4 +265,16 @@ dialog button{font-size:clamp(20px,2.1vw,37px);margin:3px auto}
  #ashram .caption{left:59%}
  .epic h2,#ashram h2{font-size:4.5vw}
  .epic p{font-size:clamp(12px,1.8vw,16px);margin:.35em 0;line-height:1.32}
+}
+
+#trail{position:absolute;inset:0;opacity:0;overflow:hidden}
+#stage #replay{left:50%;bottom:0;transform:translateX(-50%);z-index:4;white-space:nowrap}
+#stage #replay[hidden]{display:none}
+#trail #effects{width:100%!important;height:100%!important;margin:0!important}
+#exile:after{background:linear-gradient(90deg,#050907bd,transparent 45%),linear-gradient(transparent 80%,#05060880)}
+#exile .caption{top:auto;bottom:12%;width:32%;text-shadow:0 1px 9px #090702}
+#exile h2{font-size:clamp(35px,4.4vw,80px)}
+@media(max-aspect-ratio:6/5){
+ #exile .caption{width:88%;bottom:10%}
+ #exile:after{background:linear-gradient(transparent 50%,#050609da 82%)}
 }
