@@ -31,7 +31,7 @@ if(!reduce){
       smooth=new Scroll({lenisOptions:{lerp:.085,smoothWheel:true}})
       stage.dataset.scroll='locomotive'
     }).catch(()=>{stage.dataset.scroll='native'})
-  import('./world.js').then(m=>m.start(state,stage)).catch(()=>{stage.dataset.renderer='svg'})
+  import('./world.js?v=forest1').then(m=>m.start(state,stage)).catch(()=>{stage.dataset.renderer='svg'})
 }
 
 // Draw a single illuminated detail in the lens, never a full portrait.
@@ -631,8 +631,13 @@ if(!reduce){
 }
 
 // Start once all chapter controls have been bound.
-if(location.hash==='#forest'){
+function openForest(){
+ if(location.hash!=='#forest')return
  history.scrollRestoration='manual'
- window.scrollTo({top:max()*(stops[7]+.015)/distance,behavior:'instant'})
+ const target=max()*(stops[7]+.015)/distance
+ if(smooth?.scrollTo)smooth.scrollTo(target,{immediate:true})
+ else window.scrollTo({top:target,behavior:'instant'})
 }
+openForest()
+addEventListener('hashchange',openForest)
 sync()
