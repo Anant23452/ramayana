@@ -4,6 +4,22 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const state={progress:0,x:0,y:0,hover:false}
 let smooth
 if(!reduce){
+  // Sample the calligraphy once. The shaft, stroke and impact share a clock
+  // even when the document takes several seconds to load its artwork.
+  for(const trace of document.querySelectorAll('.trace')){
+    const length=trace.getTotalLength()
+    const frames=Array.from({length:121},(_,i)=>{
+      const at=length*i/120
+      const a=trace.getPointAtLength(at), b=trace.getPointAtLength(Math.max(0,at-12))
+      const angle=Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI
+      return {offset:.21+.27*i/120,transform:'translate('+a.x+'px,'+a.y+'px) rotate('+angle+'deg)'}
+    })
+    const clock=trace.getAnimations()[0]
+    const motion=trace.nextElementSibling.animate([
+      {...frames[0],offset:0},...frames,{...frames.at(-1),offset:1}
+    ],{duration:7000,iterations:Infinity})
+    if(clock)clock.ready.then(()=>{motion.startTime=clock.startTime})
+  }
   import('https://cdn.jsdelivr.net/npm/locomotive-scroll@5.0.0/+esm')
     .then(({default:Scroll})=>{
       smooth=new Scroll({lenisOptions:{lerp:.085,smoothWheel:true}})
@@ -287,6 +303,7 @@ function sync(){
  state.arrival=d
  stage.classList.toggle('later',index>=3)
  el('palace').querySelector('.caption').style.opacity=clamp((p-2.78)*5)*clamp((3.31-p)*5)
+ el('birth').classList.toggle('arrived',p>3.6)
  el('birth').querySelector('.caption').style.opacity=clamp((p-3.59)*3.8)
  panels.forEach((panel,i)=>{
    panel.style.opacity=visibility[i]

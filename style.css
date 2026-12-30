@@ -89,7 +89,18 @@ section img{mask:linear-gradient(transparent 5%,black 14% 84%,transparent 93%)}
 .flare{animation:flash 7s infinite;filter:drop-shadow(0 0 12px #ff9b22)}
 .sparks{animation:sparks 7s infinite}
 @keyframes appear{0%,100%{opacity:.08}32%,48%{opacity:.61}72%{opacity:.16}}
-@keyframes flight{0%,24%{opacity:0;transform:translate(-610px,-28px) rotate(7deg)}30%{opacity:1}48%{opacity:1;transform:translate(0,0)}49%,100%{opacity:0;transform:none}}
+@keyframes flight{0%,21%,49%,100%{opacity:0}25%,48%{opacity:1}}
+.trace{stroke-dasharray:1;filter:drop-shadow(0 0 6px currentColor);animation:write 7s linear infinite}
+@keyframes write{0%,21%{stroke-dashoffset:1;opacity:1}48%{stroke-dashoffset:0;opacity:1}64%,100%{stroke-dashoffset:0;opacity:0}}
+.wave{fill:none;stroke:#ffe3a2;animation:wave 7s infinite}
+@keyframes wave{0%,47%{opacity:0;transform:scale(.08)}49%{opacity:1}64%,100%{opacity:0;transform:scale(2.35)}}
+.ignite{stroke-dasharray:1;animation:ignite 7s infinite;filter:drop-shadow(0 0 7px #ffc04a)}
+@keyframes ignite{0%,47%{stroke-dashoffset:1;opacity:0}49%{opacity:1}57%,63%{stroke-dashoffset:0;opacity:1}76%,100%{opacity:0;stroke-dashoffset:0}}
+#intro .seal{inset:auto 0 4%;margin:auto;width:clamp(72px,10vw,160px);height:19%;aspect-ratio:auto;transition:opacity .4s}
+.opening:has(#reveal[aria-pressed=true]) .seal{opacity:0}
+.bloom use{transform:rotate(var(--angle));animation:unfold 7s var(--delay) infinite both}
+@keyframes unfold{0%,40%,100%{transform:rotate(calc(var(--angle)*.34)) scale(.78)}57%,77%{transform:rotate(var(--angle))}}
+.jewel{animation:flash 7s .42s infinite}
 @keyframes flash{0%,47%,72%,100%{opacity:0}49%{opacity:1}54%{opacity:.45}57%{opacity:.65}}
 @keyframes sparks{0%,47%{opacity:0;transform:scale(.03)}50%{opacity:1}69%,100%{opacity:0;transform:scale(1.9)}}
 .story{background:black;opacity:0;color:#fff4d6;text-shadow:0 2px 14px #1d0800}
@@ -129,6 +140,20 @@ dialog button{font-size:clamp(23px,3.3vw,45px);margin:9px auto}
 #stage.later{background:#130802}
 #stage.later button{z-index:3}
 #stage.later::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#17090173,transparent 15% 82%,#16070180)}
-
-
-
+#birth .caption small{display:flex;align-items:center;gap:1.2em;text-transform:uppercase}
+#birth small:before{content:"";width:4em;height:1px;background:linear-gradient(to right,#db923c,#fff4bc)}
+#birth h2 span{display:inline-block}
+#birth h2 em{color:#ffda94;font-weight:400}
+#birth .caption p{display:grid;font-style:italic}
+#birth p span{grid-area:1/1}
+#birth p span:first-child{opacity:0}
+#birth.arrived small{animation:inscription 1.3s both}
+#birth.arrived h2 span{animation:lift 1.15s .22s both}
+#birth.arrived h2 span+span{animation-delay:.56s}
+#birth.arrived p span:first-child{animation:hush 3.1s 1s both}
+#birth.arrived p span+span{animation:lift 1s 4.1s both}
+@keyframes inscription{from{opacity:0;letter-spacing:.76em;clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes lift{from{opacity:0;transform:translateY(.44em);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}
+@keyframes hush{0%,100%{opacity:0;transform:translateY(.3em)}25%,78%{opacity:1;transform:none}}
+@media(min-aspect-ratio:6/5){#birth h2 span{display:block}}
+@media(prefers-reduced-motion:reduce){#birth p span:first-child{display:none}}

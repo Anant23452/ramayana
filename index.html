@@ -19,7 +19,7 @@
   <clipPath id="letters"><rect y="153" width="1672" height="340"/></clipPath>
   <linearGradient id="streak"><stop stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor"/></linearGradient>
   <g id="shaft">
-   <path fill="url(#streak)" d="M-370 1L-9 -3V3Z"/>
+   <path fill="url(#streak)" d="M-95 1L-9 -3V3Z"/>
    <path d="M-119 0H-6M-108 0l-9 -6m17 6l-9 -6m17 6l-9 -6m-7 6l-9 6m17 -6l-9 6m17 -6l-9 6" stroke="currentColor" stroke-width="2"/>
    <path fill="#fff9ce" d="M0 0l-21 -6 6 6 -6 6Z"/>
   </g>
@@ -27,15 +27,42 @@
  </defs>
  <image clip-path="url(#letters)" href="art/opening.png" width="1672" height="941"/>
  <g class="duel">
-  <g transform="translate(836 355)"><g class="flight" color="#8cdcff"><use href="#shaft"/></g></g>
-  <g transform="translate(836 355) scale(-1 1)"><g class="flight" color="#ff9c50"><use href="#shaft"/></g></g>
+  <g color="#9be4ff">
+   <path class="trace" d="M270 337 C345 396 396 468 516 473 S647 439 783 441 Q836 448 836 348" stroke="currentColor" stroke-width="3" fill="none" pathLength="1"/>
+   <g class="flight"><use href="#shaft"/></g>
+  </g>
+  <g color="#ff9843">
+   <path class="trace" d="M1400 244 L1348 357 C1290 488 1203 488 1097 468 S991 440 889 441 Q836 448 836 348" stroke="currentColor" stroke-width="3" fill="none" pathLength="1"/>
+   <g class="flight"><use href="#shaft"/></g>
+  </g>
+  <g transform="translate(836 348)"><g class="wave"><circle r="79"/><circle r="86" stroke-dasharray="1 5" stroke-width="6"/></g></g>
+  <path class="ignite" fill="none" stroke="#fff7b8" stroke-width="5" pathLength="1" d="M836 470 Q819 417 776 395L834 270L889 395Q848 430 836 470M798 348H861"/>
   <g class="flare">
    <circle cx="836" cy="355" r="93" fill="url(#detonation)"/>
-   <path d="M786 397L836 283 887 397 M804 355H868" fill="none" stroke="#fff5b8" stroke-width="3"/>
+   <path d="M776 397L834 270 889 397 M798 348H861" fill="none" stroke="#fff5b8" stroke-width="3"/>
    <path d="M641 355L836 352 1031 355 836 358Z" fill="#fff7c6"/>
   </g>
   <g transform="translate(836 355)"><g class="sparks"><circle transform="rotate(0)" cx="48" cy="0" r="1" fill="#fff0bd"/><circle transform="rotate(137.5)" cx="52" cy="0" r="1.67" fill="#ffbf56"/><circle transform="rotate(275)" cx="56" cy="0" r="2.34" fill="#fff0bd"/><circle transform="rotate(412.5)" cx="60" cy="0" r="1" fill="#ffbf56"/><circle transform="rotate(550)" cx="64" cy="0" r="1.67" fill="#fff0bd"/><circle transform="rotate(687.5)" cx="68" cy="0" r="2.34" fill="#ffbf56"/><circle transform="rotate(825)" cx="72" cy="0" r="1" fill="#fff0bd"/><circle transform="rotate(962.5)" cx="76" cy="0" r="1.67" fill="#ffbf56"/><circle transform="rotate(1100)" cx="80" cy="0" r="2.34" fill="#fff0bd"/><circle transform="rotate(1237.5)" cx="84" cy="0" r="1" fill="#ffbf56"/><circle transform="rotate(1375)" cx="88" cy="0" r="1.67" fill="#fff0bd"/><circle transform="rotate(1512.5)" cx="92" cy="0" r="2.34" fill="#ffbf56"/><circle transform="rotate(1650)" cx="96" cy="0" r="1" fill="#fff0bd"/><circle transform="rotate(1787.5)" cx="100" cy="0" r="1.67" fill="#ffbf56"/><circle transform="rotate(1925)" cx="104" cy="0" r="2.34" fill="#fff0bd"/><circle transform="rotate(2062.5)" cx="108" cy="0" r="1" fill="#ffbf56"/><circle transform="rotate(2200)" cx="112" cy="0" r="1.67" fill="#fff0bd"/><circle transform="rotate(2337.5)" cx="116" cy="0" r="2.34" fill="#ffbf56"/><circle transform="rotate(2475)" cx="120" cy="0" r="1" fill="#fff0bd"/><circle transform="rotate(2612.5)" cx="124" cy="0" r="1.67" fill="#ffbf56"/><circle transform="rotate(2750)" cx="128" cy="0" r="2.34" fill="#fff0bd"/><circle transform="rotate(2887.5)" cx="132" cy="0" r="1" fill="#ffbf56"/><circle transform="rotate(3025)" cx="136" cy="0" r="1.67" fill="#fff0bd"/><circle transform="rotate(3162.5)" cx="140" cy="0" r="2.34" fill="#ffbf56"/><circle transform="rotate(3300)" cx="144" cy="0" r="1" fill="#fff0bd"/><circle transform="rotate(3437.5)" cx="148" cy="0" r="1.67" fill="#ffbf56"/></g></g>
  </g>
+</svg>
+<svg class="seal" viewBox="-110 -100 220 250" aria-hidden="true">
+ <defs>
+  <linearGradient id="blade"><stop stop-color="#804017"/><stop offset=".48" stop-color="#ffefaf"/><stop offset=".51" stop-color="#b16c28"/><stop offset="1" stop-color="#ffd689"/></linearGradient>
+  <linearGradient id="silk" x2="0" y2="1"><stop stop-color="#fcc066"/><stop offset=".48" stop-color="#a93115"/><stop offset="1" stop-color="#250900"/></linearGradient>
+  <g id="petal"><path d="M0 0Q-32 -28 0 -72Q32 -28 0 0Z" fill="url(#silk)" stroke="#ffc66a"/><path d="M0 -62Q-8 -25 0 -4Q8 -25 0 -62" fill="#ffcf772e"/></g>
+ </defs>
+ <path fill="url(#blade)" d="M-5 -42H5V85L0 125L-5 85Z"/>
+ <path stroke="#eab053" fill="none" stroke-width="2" d="M0 -87V-37M-41 10Q-31 1 0 0Q31 1 41 10M-3 -81L3 -78L-3 -75L3 -72"/>
+ <path fill="#ffe19c" d="M0 -97L5 -89L0 -81L-5 -89Z"/>
+ <g class="bloom"><use href="#petal" style="--angle:-74deg;--delay:0s"/>
+    <use href="#petal" style="--angle:74deg;--delay:0.075s"/>
+    <use href="#petal" style="--angle:-51deg;--delay:0.15s"/>
+    <use href="#petal" style="--angle:51deg;--delay:0.22499999999999998s"/>
+    <use href="#petal" style="--angle:-27deg;--delay:0.3s"/>
+    <use href="#petal" style="--angle:27deg;--delay:0.375s"/>
+    <use href="#petal" style="--angle:0deg;--delay:0.44999999999999996s"/></g>
+ <circle cy="1" r="5" fill="#ffe496"/>
+ <circle class="jewel" r="32" fill="url(#detonation)"/>
 </svg>
 </section>
 <section id="folio" aria-label="Prologue — The first verse">
@@ -54,8 +81,8 @@
  <div class="caption"><small>AYODHYA</small><h2>The Royal Palace</h2></div>
 </section>
 <section id="birth" class="story" aria-label="Chapter 02 — The birth of Rama">
- <img src="art/birth.png" alt="Queen Kausalya smiles through a tear as she cradles her newborn son.">
- <div class="caption"><small>CHAPTER 02</small><h2>The Birth <br>of Rama</h2><p>In the hush of the palace, Kausalya held her son close and listened to his first breaths.</p></div>
+ <img src="art/birth.png" alt="Newborn Rama rests in Queen Kausalya’s arms.">
+ <div class="caption"><small>Chapter II</small><h2><span>The Birth</span> <span>of <em>Rama</em></span></h2><p><span>The palace fell silent.</span><span>Kausalya held her son close.</span></p></div>
 </section>
 <canvas id="effects" aria-hidden="true"></canvas>
 <button id="reveal" aria-label="Move or touch to reveal Rama’s eye, lotus petals or a glimpse of Sita. Use arrow keys to explore."></button>

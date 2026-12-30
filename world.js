@@ -357,6 +357,31 @@ async function buildAyodhya(){
  }))
  surface.position.set(836,144,-30)
  scene.add(surface)
+ // Keep cloud motion above the palace roof and clear of the tree canopy.
+ const dawn=new T.Mesh(new T.PlaneGeometry(800,450),new T.ShaderMaterial({
+   transparent:true,depthWrite:false,uniforms:{bank:uniforms.bank,time:{value:0}},
+   vertexShader:`varying vec2 pixel;
+    void main(){pixel=vec2(580.,0.)+vec2(uv.x,1.-uv.y)*vec2(800.,450.);
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`varying vec2 pixel;uniform sampler2D bank;uniform float time;
+    void main(){
+      vec2 p=pixel;
+      float clouds=1.-smoothstep(.34,1.,length((p-vec2(1070.,119.))/vec2(265.,56.)));
+      float rise=1.-exp(-time*.12);
+      vec2 sun=p-vec2(683.,350.);
+      float disc=1.-smoothstep(27.,39.,abs(sun.x));
+      disc*=1.-smoothstep(49.,58.,abs(sun.y));
+      vec2 source=p+vec2(39.*sin(.115*time)*clouds,18.*rise*disc);
+      vec3 col=texture2D(bank,vec2(source.x,941.-source.y)/vec2(1672.,941.)).rgb;
+      sun.y+=18.*rise;
+      float halo=exp(-dot(sun,sun)/6400.);
+      float veil=sin(p.y*.17+sin(p.x*.029-time*.32)+time*.23);
+      col+=vec3(1.,.68,.31)*halo*(.1+.045*veil+.045*sin(time*.8));
+      gl_FragColor=vec4(col,max(max(disc,clouds),smoothstep(.03,.66,halo)));
+    }`
+ }))
+ dawn.position.set(980,716,-31)
+ scene.add(dawn)
  function size(){
    const w=picture.clientWidth,h=picture.clientHeight
    if(!w||!h)return
@@ -437,11 +462,12 @@ async function buildAyodhya(){
    uniforms.vessel.value.set(x,y,0)
    const dip=boat.localToWorld(tip.clone())
    uniforms.oar.value.set(dip.x,dip.y,(stroke/(2*Math.PI)+.25)%1)
-   surface.visible=false
+   dawn.material.uniforms.time.value=t
+   dawn.visible=surface.visible=false
    render.setRenderTarget(mirror)
    render.render(scene,camera)
    render.setRenderTarget(null)
-   surface.visible=true
+   dawn.visible=surface.visible=true
    render.render(scene,camera)
  }
 }
@@ -457,16 +483,53 @@ function palacePass(){
  let ready=false
  plate.decode().then(()=>{map.needsUpdate=true;ready=true}).catch(()=>{})
  const stone=new T.ShaderMaterial({
-   uniforms:{map:{value:map}},side:T.DoubleSide,
+   uniforms:{map:{value:map},time:{value:0}},side:T.DoubleSide,
    vertexShader:`varying vec3 initial;
    void main(){
      initial=position;
      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
    }`,
-   fragmentShader:`uniform sampler2D map;varying vec3 initial;
+   fragmentShader:`uniform sampler2D map;uniform float time;varying vec3 initial;
+   // Wick positions and flame heights in the original perspective projection.
+   vec3 nearestLamp(float x){
+     if(x<836.){
+       if(x<377.)return vec3(304.,750.,29.);
+       if(x<513.)return vec3(451.,701.,17.);
+       if(x<612.)return vec3(575.,673.,11.);
+       if(x<670.)return vec3(649.,661.,9.);
+       if(x<704.)return vec3(691.,653.,7.);
+       return vec3(718.,648.,5.);
+     }
+     if(x>1296.)return vec3(1374.,754.,30.);
+     if(x>1164.)return vec3(1219.,701.,17.);
+     if(x>1064.)return vec3(1109.,682.,13.);
+     if(x>996.)return vec3(1019.,665.,10.);
+     if(x>961.)return vec3(974.,656.,8.);
+     return vec3(949.,651.,6.);
+   }
    void main(){
      vec2 coord=initial.xy/(-initial.z*vec2(1.8107,1.01905))+vec2(.5,.37);
-     gl_FragColor=texture2D(map,coord);
+     vec2 size=vec2(1672.,941.);
+     vec2 p=vec2(coord.x,1.-coord.y)*size;
+     vec3 lamp=nearestLamp(p.x);
+     vec2 d=(p-lamp.xy)/lamp.z;
+     float phase=time*7.+lamp.x;
+     float flutter=sin(phase)+.48*sin(phase*2.37)+.31*sin(time*26.+lamp.y);
+     float height=clamp(-d.y,0.,1.3);
+     float wick=(1.-smoothstep(.26,.56,abs(d.x)))*(1.-smoothstep(1.,1.5,height));
+     vec2 bend=vec2(.15*sin(phase*.73+height*2.)+.08*flutter,.16*flutter);
+     coord+=bend*height*wick*lamp.z/size;
+     vec3 color=texture2D(map,coord).rgb;
+     vec2 flame=d+vec2(0.,.45);
+     float warmth=exp(-1.45*dot(flame,flame));
+     vec2 floorGlow=(d-vec2(0.,5.4))*vec2(3.,.39);
+     warmth+=.45*exp(-dot(floorGlow,floorGlow));
+     color+=vec3(1.,.47,.1)*warmth*(.26+.105*flutter);
+     float ray=p.y-.48*p.x-40.+14.*sin(time*.36);
+     float shaft=exp(-ray*ray/3800.)*smoothstep(260.,370.,p.x)*(1.-smoothstep(400.,1100.,p.x));
+     float glow=exp(-length((p-vec2(835.,594.))*vec2(1.6,1.))*.012);
+     color+=vec3(1.,.73,.37)*(shaft*(.12+.06*sin(time*.82+ray*.086))+glow*(.15+.11*sin(time*.59)));
+     gl_FragColor=vec4(color,1.);
    }`
  })
  // Front and back rectangles are joined by four continuous surfaces.
@@ -507,6 +570,7 @@ function palacePass(){
    const span=Math.min(1,aspect/(1672/941))
    camera.setViewOffset(1672,941,836*(1-span),-122,1672*span,941)
    camera.position.set(.012*Math.sin(p*6.28),.009*Math.sin(p*12.56),-p*(.94+2.2*p))
+   stone.uniforms.time.value=t
    particles.material.uniforms.time.value=t
    renderer.render(scene,camera)
  }
